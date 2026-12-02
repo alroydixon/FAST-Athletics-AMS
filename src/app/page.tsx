@@ -28,7 +28,6 @@ function AuthForm() {
   const [grade, setGrade] = useState('Grade 11');
   const [age, setAge] = useState('17');
   const [gender, setGender] = useState('Boy');
-  const [popiaAccepted, setPopiaAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -60,7 +59,7 @@ function AuthForm() {
     setLoading(true);
     setErrorMsg('');
 
-    try {
+    if (mode === 'signup' && !popiaAccepted) { setErrorMsg('Please accept the POPIA privacy and data processing consent before creating an account.'); setLoading(false); return; } try {
       const targetRoute = await submitAuthForm({
         mode,
         role,
@@ -68,7 +67,6 @@ function AuthForm() {
         fullName,
         email,
         password,
-        popiaAccepted,
         coachId,
         managerId,
         claimAthleteId,
