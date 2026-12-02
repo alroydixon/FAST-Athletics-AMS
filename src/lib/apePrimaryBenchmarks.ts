@@ -1,10 +1,9 @@
 export interface PrimaryApeAnchor {
-  m1000: number; // 1000-point mark (seconds for track, metres for field)
-  m500: number;  // 500-point mark
+  m1000: number;
+  m500: number;
   isField?: boolean;
 }
 
-// Exact 2024-2027 ASA / SASA Primary Schools APE Table Anchors (Boys & Girls U7-U13)
 export const PRIMARY_APE_BENCHMARKS: Record<
   'Boy' | 'Girl',
   Record<string, Record<string, PrimaryApeAnchor>>
@@ -131,12 +130,24 @@ export const PRIMARY_APE_BENCHMARKS: Record<
   },
 };
 
+function mapPrimaryEventKey(ev: string): string {
+  const low = ev.trim().toLowerCase().replace(/\s+/g, '');
+  if (low === 'highjump' || low === 'hj') return 'HJ';
+  if (low === 'polevault' || low === 'pv') return 'PV';
+  if (low === 'longjump' || low === 'lj') return 'LJ';
+  if (low === 'shotput' || low === 'sp') return 'SP';
+  if (low === 'discus' || low === 'discusthrow' || low === 'dt') return 'DT';
+  if (low === 'hammer' || low === 'hammerthrow' || low === 'ht') return 'HT';
+  if (low === 'javelin' || low === 'javelinthrow' || low === 'jt') return 'JT';
+  return ev.trim().replace(/\s+/g, '');
+}
+
 export function calculatePrimaryApePoints(
   gender: string | null | undefined,
   age: number,
   eventName: string,
   markValue: number
-): { points: number; ageGroup: string } | null {
+): { points: number; ageGroup: string; isField: boolean } | null {
   if (!markValue || markValue <= 0 || age > 13) return null;
   const g: 'Boy' | 'Girl' =
     (gender || '').toLowerCase().startsWith('g') ||
@@ -146,16 +157,17 @@ export function calculatePrimaryApePoints(
 
   const clampedAge = Math.max(7, Math.min(13, Math.round(age)));
   const ageGroup = `U${clampedAge}`;
-  const cleanEvent = eventName.trim().replace(/\s+/g, '');
-  const anchor = PRIMARY_APE_BENCHMARKS[g]?.[ageGroup]?.[cleanEvent];
+  const key = mapPrimaryEventKey(eventName);
+  const anchor = PRIMARY_APE_BENCHMARKS[g]?.[ageGroup]?.[key];
   if (!anchor) return null;
 
-  const points = anchor.isField
+  const rawPoints = anchor.isField
     ? 1000 - ((anchor.m1000 - markValue) / (anchor.m1000 - anchor.m500)) * 500
     : 1000 - ((markValue - anchor.m1000) / (anchor.m500 - anchor.m1000)) * 500;
 
   return {
-    points: Math.max(0, Math.round(points)),
+    points: Math.max(0, Math.min(1000, Math.round(rawPoints))),
     ageGroup,
+    isField: Boolean(anchor.isField),
   };
 }
