@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import PublicHeroIntro from '@/components/PublicHeroIntro';
 import PublicLandingDetails from '@/components/PublicLandingDetails';
-import { Activity, LogIn } from 'lucide-react';
+import FastAthleticsLogo from '@/components/FastAthleticsLogo';
+import { LogIn } from 'lucide-react';
 
 export default function PublicLandingPage() {
   return (
@@ -9,12 +10,7 @@ export default function PublicLandingPage() {
       {/* Top Navigation Bar */}
       <header className="border-b border-slate-800/80 bg-slate-950/90 sticky top-0 z-30 backdrop-blur">
         <div className="max-w-6xl mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
-              <Activity className="w-4 h-4" />
-            </div>
-            <span className="font-bold text-sm sm:text-base tracking-tight">FAST Athletics AMS</span>
-          </div>
+          <FastAthleticsLogo size="sm" />
 
           <div className="flex items-center gap-3 text-xs">
             <a href="#packages" className="hidden sm:inline text-slate-300 hover:text-white font-medium">
@@ -35,7 +31,7 @@ export default function PublicLandingPage() {
         <PublicHeroIntro />
       </section>
 
-      {/* Value Strip, Founding Partner Packages & Demo CTA */}
+      {/* Value Strip, Program Tiers & Demo CTA */}
       <PublicLandingDetails />
     </div>
   );

@@ -5,9 +5,10 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import AuthSignupFields from '@/components/AuthSignupFields';
 import PopiaConsentBox from '@/components/PopiaConsentBox';
+import FastAthleticsLogo from '@/components/FastAthleticsLogo';
 import { submitAuthForm } from '@/lib/authSubmission';
 import { CoachingDiscipline } from '@/lib/disciplines';
-import { Activity, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 function AuthForm() {
   const router = useRouter();
@@ -94,10 +95,7 @@ function AuthForm() {
     <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6">
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400">
-            <Activity className="w-6 h-6" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight">FAST Athletics AMS</h1>
+          <FastAthleticsLogo size="md" stacked />
           <p className="text-xs text-slate-400">Invite-Only Performance, Wellness &amp; Medical Hub</p>
         </div>
 
