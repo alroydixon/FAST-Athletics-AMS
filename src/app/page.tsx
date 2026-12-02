@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, Suspense } from 'react';
-import { supabase } from '@/lib/supabase';
 import { useRouter, useSearchParams } from 'next/navigation';
 import AuthSignupFields from '@/components/AuthSignupFields';
 import PopiaConsentBox from '@/components/PopiaConsentBox';
@@ -63,7 +62,6 @@ function AuthForm() {
 
     try {
       const targetRoute = await submitAuthForm({
-        supabase,
         mode,
         role,
         discipline,
