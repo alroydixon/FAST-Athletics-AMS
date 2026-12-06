@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Fast Sprint App',
+  title: 'FAST Athletics AMS',
   description: 'FAST Sprint Athlete Management System — Performance, Biomechanics, Wellness & Medical Tracking',
   icons: {
     icon: '/icon.png?v=2',
