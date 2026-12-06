@@ -71,6 +71,33 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
     }
   }
 
+  async function updateKeySeats(id: string, maxCoaches: number, maxAthletes: number): Promise<boolean> {
+    const { data, error } = await supabase.rpc('admin_manage_license_keys', {
+      p_action: 'update_seats',
+      p_key_id: id,
+      p_max_coaches: maxCoaches,
+      p_max_athletes: maxAthletes,
+    });
+    if (error) {
+      setErr(error.message);
+      return false;
+    }
+    if (data) setKeys(data);
+    return true;
+  }
+
+  async function deleteKey(id: string) {
+    const { data, error } = await supabase.rpc('admin_manage_license_keys', {
+      p_action: 'delete',
+      p_key_id: id,
+    });
+    if (error) {
+      setErr(error.message);
+      return;
+    }
+    if (data) setKeys(data);
+  }
+
   async function toggleUserSuspension(userId: string) {
     const { error } = await supabase.rpc('admin_toggle_user_suspension', { p_user_id: userId });
     if (!error) fetchRoster();
@@ -100,7 +127,6 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
           </button>
         </div>
 
-        {/* Active Seat Counter Strip */}
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
           <div className="bg-slate-950 border border-emerald-500/30 rounded-xl p-2">
             <span className="text-[10px] text-slate-400 block">Active Seats</span>
@@ -128,7 +154,6 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
           </div>
         </div>
 
-        {/* Sub-Tabs */}
         <div className="flex gap-2 border-b border-slate-800 pb-2">
           <button
             type="button"
@@ -151,7 +176,15 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
         </div>
 
         {tab === 'keys' ? (
-          <SuperAdminKeysTab keys={keys} err={err} saving={saving} onCreateKey={createKey} onToggleKey={toggleKey} />
+          <SuperAdminKeysTab
+            keys={keys}
+            err={err}
+            saving={saving}
+            onCreateKey={createKey}
+            onToggleKey={toggleKey}
+            onUpdateKeySeats={updateKeySeats}
+            onDeleteKey={deleteKey}
+          />
         ) : (
           <SuperAdminClientRosterTab roster={roster} onToggleSuspension={toggleUserSuspension} />
         )}
