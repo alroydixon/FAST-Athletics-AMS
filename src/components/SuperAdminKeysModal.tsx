@@ -33,7 +33,9 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
     clientName: string,
     customCode: string,
     allowedRole: 'manager' | 'coach' | 'any',
-    maxUses: number
+    maxUses: number,
+    maxCoaches: number,
+    maxAthletes: number
   ): Promise<boolean> {
     setSaving(true);
     setErr('');
@@ -48,6 +50,8 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
       p_license_key: finalKey,
       p_allowed_role: allowedRole,
       p_max_uses: maxUses,
+      p_max_coaches: maxCoaches,
+      p_max_athletes: maxAthletes,
     });
 
     setSaving(false);
