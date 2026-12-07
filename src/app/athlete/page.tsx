@@ -134,7 +134,7 @@ export default function AthleteDashboard() {
           setDateTo={setDateTo}
           applyQuickRange={applyQuickRange}
           tab={tab}
-          setTab={setTab}
+          setTab={setTab} hasCoach={Boolean(profile.coach_id)}
         />
 
         {tab === 'races' && (
