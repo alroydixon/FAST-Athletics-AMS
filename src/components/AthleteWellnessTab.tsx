@@ -145,7 +145,7 @@ export default function AthleteWellnessTab({
 
         <div className="space-y-2 pt-2 border-t border-slate-800">
           <span className="block text-slate-300 font-semibold">Tap Any Tight or Sore Body Zone (Optional)</span>
-          <AnatomicalBodySelector zoneStages={zoneStages} onCycleZone={cycleZone} />
+          <AnatomicalBodySelector zoneStages={zoneStages} onCycleZone={cycleZone} onClearAll={() => setZoneStages({})} />
           <input
             type="text"
             placeholder="Additional tightness, niggle, or recovery notes..."
