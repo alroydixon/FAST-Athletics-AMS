@@ -124,7 +124,7 @@ export default function AthleteDashboard() {
       />
 
       <main className="max-w-5xl mx-auto px-4 mt-6 space-y-6">
-        <IndependentSponsorBanner isIndependent={!profile.coach_id} />
+        <IndependentSponsorBanner isIndependent={!profile.coach_id} isPro={Boolean(profile.is_pro)} athleteName={profile.full_name} />
 
         <AthleteRehabBanner activeCases={activeMedical} />
 <AthleteWellnessReminderBanner wellnessLogs={wellness} onLogClick={() => setTab('wellness')} />
