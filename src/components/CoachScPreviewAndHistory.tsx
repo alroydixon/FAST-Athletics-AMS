@@ -4,10 +4,10 @@ import { useState, useMemo } from 'react';
 import {
   ScGoal,
   ScExerciseTemplate,
-  SC_GOAL_META,
   prescribeWorkoutForAthlete,
 } from '@/lib/scPrescriptionEngine';
-import { Eye, CheckCircle2, Trash2 } from 'lucide-react';
+import CoachScPublishedList from './CoachScPublishedList';
+import { Eye } from 'lucide-react';
 
 export default function CoachScPreviewAndHistory({
   athletes,
@@ -87,39 +87,12 @@ export default function CoachScPreviewAndHistory({
         )}
       </div>
 
-      <div className="lg:col-span-12 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-        <h3 className="text-sm font-bold text-white">Published S&amp;C Programs ({programs.length})</h3>
-        {programs.length === 0 ? (
-          <p className="text-slate-400">No S&amp;C programs published yet. Use the builder above to assign your first individualized workout.</p>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {programs.map((p) => {
-              const doneCount = completions.filter((c) => c.program_id === p.id).length;
-              return (
-                <div key={p.id} className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex items-start justify-between gap-3">
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <strong className="text-white text-sm">{p.title}</strong>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold text-[10px]">
-                        {SC_GOAL_META[p.goal as ScGoal]?.label || p.goal}
-                      </span>
-                    </div>
-                    <p className="text-slate-400">
-                      {p.phase_label} • {(p.exercises || []).length} exercises •{' '}
-                      <span className="text-emerald-400 font-semibold inline-flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3" /> {doneCount} athlete completions
-                      </span>
-                    </p>
-                  </div>
-                  <button type="button" onClick={() => onDeleteProgram(p.id)} className="p-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-300">
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      <CoachScPublishedList
+        athletes={athletes}
+        programs={programs}
+        completions={completions}
+        onDeleteProgram={onDeleteProgram}
+      />
     </>
   );
 }
