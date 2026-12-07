@@ -52,61 +52,65 @@ export default function CoachDashboard() {
 
   const [athletes, setAthletes] = useState<any[]>([]);
   const [races, setRaces] = useState<any[]>([]);
+  const [sessions, setSessions] = useState<any[]>([]);
+  const [tests, setTests] = useState<any[]>([]);
   const [wellness, setWellness] = useState<any[]>([]);
   const [medical, setMedical] = useState<any[]>([]);
   const [blocks, setBlocks] = useState<any[]>([]);
-  const [meets, setMeets] = useState<any[]>([]);
 
   useEffect(() => {
-    loadData();
+    loadSquadData();
   }, []);
 
-  async function loadData() {
+  async function loadSquadData() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return router.push('/');
 
     const { data: prof } = await supabase.from('profiles').select('*').eq('id', user.id).single();
-    if (!prof || prof.role !== 'coach') return router.push('/');
-    setCoach(prof);
+    if (!prof) return;
+    if (prof.role === 'medical') return router.push('/medical');
+    if (prof.role !== 'coach') return router.push('/athlete');
+    setCoach({ ...prof, email: prof.email || user.email });
 
-    const squadCoachId = prof.coach_id || user.id;
-    setEffectiveCoachId(squadCoachId);
-    setIsAssistant(Boolean(prof.coach_id));
+    const { data: linkRow } = await supabase
+      .from('squad_coaches')
+      .select('head_coach_id')
+      .eq('assistant_coach_id', user.id)
+      .maybeSingle();
 
-    const { data: squad } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('role', 'athlete')
-      .eq('coach_id', squadCoachId)
-      .order('full_name');
-    setAthletes(squad || []);
+    const targetCoachId = linkRow?.head_coach_id || user.id;
+    setEffectiveCoachId(targetCoachId);
+    setIsAssistant(Boolean(linkRow?.head_coach_id));
 
-    const ids = (squad || []).map((a) => a.id);
-    if (ids.length > 0) {
-      const [rData, { data: wData }, { data: mData }] = await Promise.all([
-        fetchAllRaces(ids),
-        supabase.from('wellness_logs').select('*').in('athlete_id', ids).order('log_date', { ascending: false }),
-        supabase.from('medical_reports').select('*').in('athlete_id', ids).order('report_date', { ascending: false }),
-      ]);
-      setRaces(rData);
-      setWellness(wData || []);
-      setMedical(mData || []);
-    } else {
-      setRaces([]);
-      setWellness([]);
-      setMedical([]);
-    }
-
-    const [{ data: bData }, { data: mtData }] = await Promise.all([
-      supabase.from('training_blocks').select('*').eq('coach_id', squadCoachId).order('start_date', { ascending: false }),
-      supabase.from('meets').select('*').eq('coach_id', squadCoachId).order('meet_date', { ascending: true }),
+    const [{ data: squad }, { data: blockRows }] = await Promise.all([
+      supabase.from('profiles').select('*').eq('coach_id', targetCoachId).eq('role', 'athlete').order('full_name', { ascending: true }),
+      supabase.from('training_blocks').select('*').eq('coach_id', targetCoachId).order('start_date', { ascending: true }),
     ]);
-    setBlocks(bData || []);
-    setMeets(mtData || []);
+
+    if (blockRows) setBlocks(blockRows);
+    const squadList = squad || [];
+    setAthletes(squadList);
+    const ids = squadList.map((a) => a.id);
+
+    if (ids.length > 0) {
+      const [allRaces, sRes, tRes, wRes, mRes] = await Promise.all([
+        fetchAllRaces(ids),
+        supabase.from('training_sessions').select('*, training_runs(*)').in('athlete_id', ids).order('session_date', { ascending: true }).limit(5000),
+        supabase.from('fitness_tests').select('*').in('athlete_id', ids).order('test_date', { ascending: true }).limit(5000),
+        supabase.from('wellness_logs').select('*').in('athlete_id', ids).order('log_date', { ascending: false }).limit(5000),
+        supabase.from('medical_records').select('*').in('athlete_id', ids).order('incident_date', { ascending: false }),
+      ]);
+
+      setRaces(allRaces);
+      if (sRes.data) setSessions(sRes.data);
+      if (tRes.data) setTests(tRes.data);
+      if (wRes.data) setWellness(wRes.data);
+      if (mRes.data) setMedical(mRes.data);
+    }
   }
 
   function applyQuickRange(days: number | null) {
-    if (days === null) {
+    if (!days) {
       setDateFrom('');
       setDateTo('');
       return;
@@ -114,78 +118,84 @@ export default function CoachDashboard() {
     const end = new Date();
     const start = new Date();
     start.setDate(end.getDate() - days);
-    setDateTo(end.toISOString().slice(0, 10));
     setDateFrom(start.toISOString().slice(0, 10));
+    setDateTo(end.toISOString().slice(0, 10));
   }
 
-  const filteredRaces = useMemo(() => {
-    return races.filter((r) => (!dateFrom || r.race_date >= dateFrom) && (!dateTo || r.race_date <= dateTo));
-  }, [races, dateFrom, dateTo]);
+  const inRange = (d: string) => (!dateFrom || d >= dateFrom) && (!dateTo || d <= dateTo);
 
-  const filteredWellness = useMemo(() => {
-    return wellness.filter((w) => (!dateFrom || w.log_date >= dateFrom) && (!dateTo || w.log_date <= dateTo));
-  }, [wellness, dateFrom, dateTo]);
+  const activeAthletes = useMemo(() => athletes.filter((a) => !a.is_archived), [athletes]);
+  const activeIds = useMemo(() => new Set(activeAthletes.map((a) => a.id)), [activeAthletes]);
 
-  if (!coach) return <div className="min-h-screen bg-slate-950 text-white p-8">Loading Coach Portal...</div>;
+  const filteredRaces = useMemo(() => races.filter((r) => inRange(r.race_date)), [races, dateFrom, dateTo]);
+  const filteredSessions = useMemo(() => sessions.filter((s) => inRange(s.session_date)), [sessions, dateFrom, dateTo]);
+  const filteredTests = useMemo(() => tests.filter((t) => inRange(t.test_date)), [tests, dateFrom, dateTo]);
+  const filteredWellness = useMemo(
+    () => wellness.filter((w) => activeIds.has(w.athlete_id) && inRange(w.log_date)),
+    [wellness, activeIds, dateFrom, dateTo]
+  );
+
+  if (!coach) return <div className="min-h-screen bg-slate-950 text-white p-8">Loading coach portal...</div>;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white p-4 sm:p-8">
-      <div className="max-w-7xl mx-auto space-y-6">
-        <CoachHeader
-          coach={coach}
-          effectiveCoachId={effectiveCoachId}
-          isAssistant={isAssistant}
-          onEditProfile={() => setEditingProfile(true)}
-          onOpenDigest={() => setShowDigest(true)}
-          onSignOut={async () => {
-            await supabase.auth.signOut();
-            router.push('/');
-          }}
-        />
+    <div className="min-h-screen bg-slate-950 text-white pb-12">
+      <CoachHeader
+        coach={coach}
+        effectiveCoachId={effectiveCoachId}
+        isAssistant={isAssistant}
+        activeCount={activeAthletes.length}
+        onDigestClick={() => setShowDigest(true)}
+        onEditClick={() => setEditingProfile(true)}
+        onSignOut={async () => { await supabase.auth.signOut(); router.push('/'); }}
+      />
 
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center gap-2 text-xs text-slate-400">
-          <Calendar className="w-4 h-4 text-emerald-400" />
-          <button type="button" onClick={() => applyQuickRange(7)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white">Last 7 Days</button>
-          <button type="button" onClick={() => applyQuickRange(14)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white">Last 14 Days</button>
-          <button type="button" onClick={() => applyQuickRange(null)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-400">All Dates</button>
-          <span className="ml-1">Custom:</span>
-          <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-white" />
-          <span>to</span>
-          <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-white" />
+      <main className="max-w-6xl mx-auto px-4 mt-6 space-y-6">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+            <Calendar className="w-4 h-4 text-emerald-400" />
+            <button type="button" onClick={() => applyQuickRange(7)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white">Last 7 Days</button>
+            <button type="button" onClick={() => applyQuickRange(14)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white">Last 14 Days</button>
+            <button type="button" onClick={() => applyQuickRange(null)} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-400">All Dates</button>
+            <span className="ml-1">Custom:</span>
+            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-white" />
+            <span>to</span>
+            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-white" />
+          </div>
         </div>
 
-        <CoachNavBar tab={tab} onChange={setTab} discipline={coach.coaching_discipline} />
+               <CoachNavBar tab={tab} onChange={setTab} discipline={coach.coaching_discipline} />
 
-        {tab === 'squad' && <CoachSquadTab coachId={effectiveCoachId} discipline={coach.coaching_discipline} athletes={athletes} races={filteredRaces} wellness={filteredWellness} medical={medical} onRefresh={loadData} />}
-        {tab === 'wellness' && <CoachWellnessTab athletes={athletes} wellness={filteredWellness} medical={medical} />}
-        {tab === 'medical' && <MedicalHubTab userId={coach.id} role="coach" athletes={athletes} medical={medical} onRefresh={loadData} />}
-        {tab === 'season' && <CoachPeriodizationTab coachId={effectiveCoachId} blocks={blocks} onRefresh={loadData} />}
-        {tab === 'meets' && <CoachMeetsTab coachId={effectiveCoachId} discipline={coach.coaching_discipline} athletes={athletes} meets={meets} races={races} onRefresh={loadData} />}
+        {tab === 'squad' && (
+          <CoachSquadTab coachId={effectiveCoachId} discipline={coach.coaching_discipline} athletes={athletes} races={filteredRaces} sessions={filteredSessions} tests={filteredTests} wellness={filteredWellness} onSquadUpdated={loadSquadData} />
+        )}
+        {tab === 'wellness' && <CoachWellnessTab athletes={activeAthletes} wellness={wellness} sessions={sessions} injuries={medical} />}
+        {tab === 'medical' && (
+          <MedicalHubTab coachId={effectiveCoachId} reporterName={`Coach ${coach.full_name}`} isCoach={true} athletes={activeAthletes} medical={medical} onSaved={loadSquadData} />
+        )}
+        {tab === 'season' && (
+          <CoachPeriodizationTab coachId={effectiveCoachId} blocks={blocks} sessions={sessions} activeAthleteCount={activeAthletes.length} onSaved={loadSquadData} />
+        )}
+        {tab === 'meets' && (
+          <CoachMeetsTab coachId={effectiveCoachId} discipline={coach.coaching_discipline} athletes={activeAthletes} />
+        )}
         {tab === 'records' && <CoachRecordsTab athletes={athletes} races={races} discipline={coach.coaching_discipline} />}
-        {tab === 'ape' && <CoachApeScoreTab athletes={athletes} races={races} discipline={coach.coaching_discipline} />}
+        {tab === 'ape' && <CoachApeScoreTab athletes={activeAthletes} races={filteredRaces} discipline={coach.coaching_discipline} dateFrom={dateFrom} dateTo={dateTo} />}
         {tab === 'sc' && <CoachScTab coachId={effectiveCoachId} athletes={athletes} />}
-        {tab === 'force' && <CoachForcePredictorTab athletes={athletes} races={races} />}
-        {tab === 'relays' && <CoachRelayTab athletes={athletes} races={races} medical={medical} wellness={wellness} />}
-        {tab === 'import' && <CoachImportExportTab coachId={effectiveCoachId} discipline={coach.coaching_discipline} athletes={athletes} onRefresh={loadData} />}
-      </div>
+             {tab === 'force' && (
+       <CoachForcePredictorTab
+         athletes={activeAthletes}
+         races={races}
+         tests={tests}
+         discipline={coach.coaching_discipline}
+       />
+     )}
+        {tab === 'relays' && <CoachRelayTab athletes={activeAthletes} races={races} medical={medical} wellness={wellness} />}
+        {tab === 'import' && <CoachImportExportTab athletes={athletes} races={filteredRaces} tests={filteredTests} onImported={loadSquadData} />}
+      </main>
 
-      {editingProfile && (
-        <ProfileSettingsModal
-          profile={coach}
-          onClose={() => setEditingProfile(false)}
-          onSaved={(updated) => setCoach(updated)}
-        />
-      )}
-
+      {editingProfile && <ProfileSettingsModal profile={coach} onUpdated={(updated) => setCoach(updated)} onClose={() => setEditingProfile(false)} />}
       {showDigest && (
-        <WeeklyDigestModal
-          coachName={coach.full_name}
-          athletes={athletes}
-          races={races}
-          wellness={wellness}
-          medical={medical}
-          onClose={() => setShowDigest(false)}
-        />
+        <WeeklyDigestModal coach={coach} activeAthletes={activeAthletes} races={races} wellness={wellness} sessions={sessions} medical={medical} onClose={() => setShowDigest(false)} />
       )}
     </div>
   );
