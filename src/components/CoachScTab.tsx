@@ -18,6 +18,7 @@ export default function CoachScTab({
   coachId: string;
   athletes: any[];
 }) {
+  const visibleAthletes = athletes.filter((a) => !a.is_hidden && !a.hidden && !a.is_archived && !a.is_suspended);
   const [title, setTitle] = useState('Track Power & Acceleration Block');
   const [goal, setGoal] = useState<ScGoal>('explosive_power');
   const [phaseLabel, setPhaseLabel] = useState('Pre-Competition');
@@ -191,7 +192,7 @@ export default function CoachScTab({
       </form>
 
       <CoachScPreviewAndHistory
-        athletes={athletes}
+        athletes={visibleAthletes}
         testsByAthlete={testsByAthlete}
         goal={goal}
         exercises={exercises}
