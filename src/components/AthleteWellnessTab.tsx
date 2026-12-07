@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { getReadinessStatus } from '@/lib/biomechanics';
 import AnatomicalBodySelector, { PainStage, STAGE_META } from './AnatomicalBodySelector';
+import AthleteHealthSyncCard from './AthleteHealthSyncCard';
 
 function getLocalTodayIso(): string {
   const now = new Date();
@@ -11,7 +12,23 @@ function getLocalTodayIso(): string {
   return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
 }
 
-export default function AthleteWellnessTab({ athleteId, logs, onSaved }: { athleteId: string; logs: any[]; onSaved: () => void }) {
+const SLIDERS = [
+  { key: 'sleep', label: 'Sleep Quality (1 = Poor, 10 = Deep/Rested)' },
+  { key: 'fatigue', label: 'Energy / Freshness (1 = Exhausted, 10 = Full Energy)' },
+  { key: 'soreness', label: 'Muscle Freshness (1 = Very Sore, 10 = Pain-Free)' },
+  { key: 'stress', label: 'Stress Level (1 = High Stress, 10 = Calm)' },
+  { key: 'mood', label: 'Mood & Motivation (1 = Low, 10 = Fired Up)' },
+] as const;
+
+export default function AthleteWellnessTab({
+  athleteId,
+  logs,
+  onSaved,
+}: {
+  athleteId: string;
+  logs: any[];
+  onSaved: () => void;
+}) {
   const [logDate, setLogDate] = useState(getLocalTodayIso());
   const [sleep, setSleep] = useState(8);
   const [fatigue, setFatigue] = useState(8);
@@ -25,6 +42,15 @@ export default function AthleteWellnessTab({ athleteId, logs, onSaved }: { athle
 
   const composite = sleep + fatigue + soreness + stress + mood;
   const status = getReadinessStatus(composite);
+
+  const values: Record<string, number> = { sleep, fatigue, soreness, stress, mood };
+  const setters: Record<string, (v: number) => void> = {
+    sleep: setSleep,
+    fatigue: setFatigue,
+    soreness: setSoreness,
+    stress: setStress,
+    mood: setMood,
+  };
 
   function cycleZone(zone: string) {
     setZoneStages((prev) => {
@@ -74,6 +100,8 @@ export default function AthleteWellnessTab({ athleteId, logs, onSaved }: { athle
 
   return (
     <div className="space-y-6">
+      <AthleteHealthSyncCard athleteId={athleteId} onSynced={onSaved} />
+
       <form onSubmit={saveWellness} className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4 text-xs">
         <div className="flex flex-wrap justify-between items-center gap-2">
           <h3 className="font-bold text-sm text-emerald-400">Daily Morning Readiness Check-In</h3>
@@ -82,75 +110,97 @@ export default function AthleteWellnessTab({ athleteId, logs, onSaved }: { athle
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="text-slate-400 block mb-1">Check-In Date</label>
-            <input type="date" value={logDate} onChange={(e) => setLogDate(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded p-2" />
+            <label className="block text-slate-400 mb-1">Check-In Date</label>
+            <input
+              type="date"
+              value={logDate}
+              onChange={(e) => setLogDate(e.target.value)}
+              className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
+            />
           </div>
-          <div>
-            <label className="text-slate-400 block mb-1">Additional Soreness / Pain Note (Optional)</label>
-            <input type="text" placeholder="e.g. Mild tightness during warm-up" value={painNote} onChange={(e) => setPainNote(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded p-2" />
+          <div className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between">
+            <span className="text-slate-400">Composite Readiness Score</span>
+            <strong className="text-base font-mono text-emerald-400">{composite} / 50</strong>
           </div>
         </div>
 
-        <AnatomicalBodySelector
-          zoneStages={zoneStages}
-          onCycleZone={cycleZone}
-          onClearAll={() => setZoneStages({})}
-        />
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {[
-            { label: 'Sleep Quality (1=Poor, 10=Great)', val: sleep, set: setSleep },
-            { label: 'Energy / Freshness (1=Exhausted, 10=Fresh)', val: fatigue, set: setFatigue },
-            { label: 'Muscle Readiness (1=Very Sore, 10=No Soreness)', val: soreness, set: setSoreness },
-            { label: 'Stress Control (1=High Stress, 10=Relaxed)', val: stress, set: setStress },
-            { label: 'Mood & Motivation (1=Low, 10=High)', val: mood, set: setMood },
-          ].map((item) => (
-            <div key={item.label} className="bg-slate-950 p-3 rounded-lg border border-slate-800">
-              <div className="flex justify-between mb-1">
-                <span className="text-slate-300">{item.label}</span>
-                <strong className="text-emerald-400">{item.val}/10</strong>
+        <div className="space-y-3">
+          {SLIDERS.map(({ key, label }) => (
+            <div key={key} className="space-y-1">
+              <div className="flex justify-between text-slate-300">
+                <span>{label}</span>
+                <strong className="font-mono text-emerald-400">{values[key]} / 10</strong>
               </div>
-              <input type="range" min={1} max={10} value={item.val} onChange={(e) => item.set(Number(e.target.value))} className="w-full accent-emerald-500" />
+              <input
+                type="range"
+                min={1}
+                max={10}
+                value={values[key]}
+                onChange={(e) => setters[key](Number(e.target.value))}
+                className="w-full accent-emerald-500"
+              />
             </div>
           ))}
         </div>
 
+        <div className="space-y-2 pt-2 border-t border-slate-800">
+          <span className="block text-slate-300 font-semibold">Tap Any Tight or Sore Body Zone (Optional)</span>
+          <AnatomicalBodySelector zoneStages={zoneStages} onCycleZone={cycleZone} />
+          <input
+            type="text"
+            placeholder="Additional tightness, niggle, or recovery notes..."
+            value={painNote}
+            onChange={(e) => setPainNote(e.target.value)}
+            className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white"
+          />
+        </div>
+
         {feedback && (
-          <p className={`p-2 rounded border font-semibold ${feedback.type === 'ok' ? 'bg-emerald-950/60 border-emerald-700 text-emerald-300' : 'bg-rose-950/60 border-rose-700 text-rose-300'}`}>
+          <p className={`p-2.5 rounded-lg border ${feedback.type === 'ok' ? 'bg-emerald-950/60 border-emerald-700 text-emerald-300' : 'bg-rose-950/60 border-rose-700 text-rose-300'}`}>
             {feedback.text}
           </p>
         )}
 
-        <button disabled={saving} type="submit" className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-4 py-2 rounded-lg">
-          {saving ? 'Submitting...' : 'Submit Morning Check-In'}
+        <button
+          disabled={saving}
+          type="submit"
+          className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition"
+        >
+          {saving ? 'Saving Check-In...' : 'Save Morning Check-In'}
         </button>
       </form>
 
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 overflow-x-auto">
-        <h3 className="font-bold text-sm text-emerald-400 mb-3">Recent Wellness History</h3>
-        <table className="w-full text-xs text-left">
-          <thead className="text-slate-400 border-b border-slate-800">
-            <tr>
-              <th className="py-2">Date</th>
-              <th>Readiness</th>
-              <th>Tapped / Reported Sore Areas</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-800">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2.5 text-xs">
+        <h3 className="font-bold text-sm text-white">Recent Wellness &amp; Wearable Sync Logs ({logs.length})</h3>
+        {logs.length === 0 ? (
+          <p className="text-slate-400">No wellness check-ins logged yet.</p>
+        ) : (
+          <div className="space-y-2 max-h-80 overflow-y-auto">
             {logs.slice(0, 14).map((l) => {
-              const st = getReadinessStatus(l.composite_score);
+              const total =
+                Number(l.sleep_quality || 0) +
+                Number(l.fatigue_level || 0) +
+                Number(l.muscle_soreness || 0) +
+                Number(l.stress_level || 0) +
+                Number(l.mood || 0);
+              const st = getReadinessStatus(total);
               return (
-                <tr key={l.id}>
-                  <td className="py-2">{l.log_date}</td>
-                  <td>
-                    <span className={`px-2 py-0.5 rounded-full border text-[10px] ${st.color}`}>{st.label}</span>
-                  </td>
-                  <td className="text-slate-300">{l.pain_location || 'None'}</td>
-                </tr>
+                <div key={l.id} className="bg-slate-950 border border-slate-800 rounded-lg p-3 flex flex-wrap justify-between items-center gap-2">
+                  <div>
+                    <strong className="text-white">{l.log_date}</strong>
+                    <span className="ml-2 text-slate-400">
+                      Sleep {l.sleep_quality} • Energy {l.fatigue_level} • Soreness {l.muscle_soreness} • Stress {l.stress_level} • Mood {l.mood}
+                    </span>
+                    {l.pain_location && <p className="text-[11px] text-amber-300 mt-0.5">{l.pain_location}</p>}
+                  </div>
+                  <span className={`px-2 py-0.5 rounded-full border text-[11px] font-bold ${st.color}`}>
+                    {total}/50 • {st.label}
+                  </span>
+                </div>
               );
             })}
-          </tbody>
-        </table>
+          </div>
+        )}
       </div>
     </div>
   );
