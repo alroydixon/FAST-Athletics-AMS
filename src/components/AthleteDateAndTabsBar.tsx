@@ -13,6 +13,7 @@ export default function AthleteDateAndTabsBar({
   applyQuickRange,
   tab,
   setTab,
+  hasCoach = true,
 }: {
   activeBlock: any;
   dateFrom: string;
@@ -22,6 +23,7 @@ export default function AthleteDateAndTabsBar({
   applyQuickRange: (days: number | null) => void;
   tab: AthleteTab;
   setTab: (t: AthleteTab) => void;
+  hasCoach?: boolean;
 }) {
   return (
     <div className="space-y-4">
@@ -54,16 +56,18 @@ export default function AthleteDateAndTabsBar({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-slate-900 p-1.5 rounded-xl border border-slate-800">
+      <div className={`grid grid-cols-2 ${hasCoach ? 'sm:grid-cols-5' : 'sm:grid-cols-4'} gap-2 bg-slate-900 p-1.5 rounded-xl border border-slate-800`}>
         <button onClick={() => setTab('races')} className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-semibold ${tab === 'races' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}>
           <Trophy className="w-4 h-4" /> Performance
         </button>
         <button onClick={() => setTab('training')} className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-semibold ${tab === 'training' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}>
           <Dumbbell className="w-4 h-4" /> Training &amp; Tests
         </button>
-        <button onClick={() => setTab('sc')} className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-semibold ${tab === 'sc' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}>
-          <Flame className="w-4 h-4" /> S &amp; C Plan
-        </button>
+        {hasCoach && (
+          <button onClick={() => setTab('sc')} className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-semibold ${tab === 'sc' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}>
+            <Flame className="w-4 h-4" /> S &amp; C Plan
+          </button>
+        )}
         <button onClick={() => setTab('wellness')} className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-semibold ${tab === 'wellness' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}>
           <HeartPulse className="w-4 h-4" /> Daily Wellness
         </button>
