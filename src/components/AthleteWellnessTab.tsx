@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { getReadinessStatus } from '@/lib/biomechanics';
 import AnatomicalBodySelector, { PainStage, STAGE_META } from './AnatomicalBodySelector';
-import AthleteHealthSyncCard from './AthleteHealthSyncCard';
 
 function getLocalTodayIso(): string {
   const now = new Date();
@@ -100,7 +99,6 @@ export default function AthleteWellnessTab({
 
   return (
     <div className="space-y-6">
-      <AthleteHealthSyncCard athleteId={athleteId} onSynced={onSaved} />
 
       <form onSubmit={saveWellness} className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4 text-xs">
         <div className="flex flex-wrap justify-between items-center gap-2">
