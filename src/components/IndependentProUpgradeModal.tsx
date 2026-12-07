@@ -9,9 +9,7 @@ export default function IndependentProUpgradeModal({
   athleteName?: string;
   onClose: () => void;
 }) {
-  const whatsappUrl = `https://wa.me{encodeURIComponent(
-    `Hi FAST Athletics AMS! I'm ${athleteName || 'an independent athlete'} and I'd like to upgrade to Pro Athlete (Ad-Free + Force Lab & Biomechanics).`
-  )}`;
+  const whatsappUrl = "https://wa.me" + encodeURIComponent("Hi FAST Athletics AMS! I would like to upgrade to Pro Athlete (Ad-Free + Force Lab & Biomechanics).");
 
   return (
     <div onClick={onClose} className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
