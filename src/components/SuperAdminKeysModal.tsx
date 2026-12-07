@@ -4,10 +4,11 @@ import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
 import SuperAdminKeysTab from './SuperAdminKeysTab';
 import SuperAdminClientRosterTab from './SuperAdminClientRosterTab';
-import { KeyRound, X, Users } from 'lucide-react';
+import SuperAdminSponsorsTab from './SuperAdminSponsorsTab';
+import { KeyRound, X, Users, Megaphone } from 'lucide-react';
 
 export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }) {
-  const [tab, setTab] = useState<'keys' | 'roster'>('keys');
+  const [tab, setTab] = useState<'keys' | 'roster' | 'sponsors'>('keys');
   const [keys, setKeys] = useState<any[]>([]);
   const [roster, setRoster] = useState<any[]>([]);
   const [saving, setSaving] = useState(false);
@@ -120,7 +121,7 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
       <div onClick={(e) => e.stopPropagation()} className="bg-slate-900 border border-amber-500/50 rounded-2xl max-w-3xl w-full p-5 space-y-4 text-xs shadow-2xl my-auto">
         <div className="flex justify-between items-center border-b border-slate-800 pb-3">
           <h3 className="text-base font-bold text-amber-400 flex items-center gap-2">
-            <KeyRound className="w-4 h-4" /> Super Admin • License Keys &amp; Active Seats
+            <KeyRound className="w-4 h-4" /> Super Admin • License Keys, Seats &amp; Sponsors
           </h3>
           <button type="button" onClick={onClose} className="p-1.5 rounded-lg bg-slate-800 text-slate-300">
             <X className="w-4 h-4" />
@@ -154,7 +155,7 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
           </div>
         </div>
 
-        <div className="flex gap-2 border-b border-slate-800 pb-2">
+        <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-2">
           <button
             type="button"
             onClick={() => setTab('keys')}
@@ -173,9 +174,18 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
           >
             <Users className="w-3.5 h-3.5" /> Client Roster &amp; Seats ({roster.length})
           </button>
+          <button
+            type="button"
+            onClick={() => setTab('sponsors')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition ${
+              tab === 'sponsors' ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-300 hover:text-white'
+            }`}
+          >
+            <Megaphone className="w-3.5 h-3.5" /> Sponsor Banners
+          </button>
         </div>
 
-        {tab === 'keys' ? (
+        {tab === 'keys' && (
           <SuperAdminKeysTab
             keys={keys}
             err={err}
@@ -185,9 +195,11 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
             onUpdateKeySeats={updateKeySeats}
             onDeleteKey={deleteKey}
           />
-        ) : (
+        )}
+        {tab === 'roster' && (
           <SuperAdminClientRosterTab roster={roster} onToggleSuspension={toggleUserSuspension} />
         )}
+        {tab === 'sponsors' && <SuperAdminSponsorsTab />}
       </div>
     </div>
   );
