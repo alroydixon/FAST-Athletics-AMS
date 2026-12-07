@@ -163,11 +163,14 @@ export default function AthleteDashboard() {
 
         {tab === 'wellness' && <AthleteWellnessTab athleteId={profile.id} logs={filteredWellness} onSaved={loadData} />}
        {tab === 'meetday' && (
-  <AthleteMeetDayTab
+  <div className="space-y-6">
+    <AthleteUpcomingMeetsCard athleteId={profile.id} coachId={profile.coach_id} />
+    <AthleteMeetDayTab
     athleteId={profile.id}
     coachId={profile.coach_id}
     discipline={profile.coaching_discipline}
   />
+  </div>
 )}
       </main>
 
