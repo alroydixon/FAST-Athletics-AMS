@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import CoachProgramLinkBox from './CoachProgramLinkBox';
+import AthleteProfileFieldsSection from './AthleteProfileFieldsSection';
 import { X, Camera } from 'lucide-react';
 
 export default function ProfileSettingsModal({
@@ -19,12 +20,18 @@ export default function ProfileSettingsModal({
   const [fullName, setFullName] = useState(profile.full_name || '');
   const [phone, setPhone] = useState(profile.phone || '');
   const [bio, setBio] = useState(profile.bio || '');
-  const [grade, setGrade] = useState(profile.grade || 'Grade 11');
+  const [discipline, setDiscipline] = useState(profile.coaching_discipline || 'sprints');
+  const [grade, setGrade] = useState(profile.grade || 'Club / Senior');
   const [age, setAge] = useState(profile.age ? String(profile.age) : '');
   const [gender, setGender] = useState(profile.gender || 'Boy');
   const [clubName, setClubName] = useState(profile.club_name || '');
   const [specialty, setSpecialty] = useState(profile.specialty || '');
   const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url || '');
+
+  const [linkCoachId, setLinkCoachId] = useState('');
+  const [linkInviteCode, setLinkInviteCode] = useState('');
+  const [linkErr, setLinkErr] = useState('');
+
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -46,6 +53,7 @@ export default function ProfileSettingsModal({
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
+    setLinkErr('');
 
     const updates: any = {
       full_name: fullName.trim(),
@@ -55,9 +63,25 @@ export default function ProfileSettingsModal({
     };
 
     if (profile.role === 'athlete') {
+      updates.coaching_discipline = discipline;
       updates.grade = grade;
       updates.age = age ? parseInt(age) : null;
       updates.gender = gender;
+      updates.club_name = clubName.trim() || null;
+
+      if (!profile.coach_id && linkCoachId.trim()) {
+        const { data: valid, error: codeErr } = await supabase.rpc('verify_squad_invite_code', {
+          p_coach_id: linkCoachId.trim(),
+          p_code: linkInviteCode.trim(),
+          p_is_staff: false,
+        });
+        if (codeErr || !valid) {
+          setSaving(false);
+          setLinkErr('Invalid Coach ID or Squad Access Code.');
+          return;
+        }
+        updates.coach_id = linkCoachId.trim();
+      }
     } else if (profile.role === 'coach') {
       updates.club_name = clubName.trim() || null;
     } else if (profile.role === 'medical') {
@@ -103,24 +127,24 @@ export default function ProfileSettingsModal({
           </div>
 
           {profile.role === 'athlete' && (
-            <div className="grid grid-cols-3 gap-2">
-              <div>
-                <label className="block text-slate-400 mb-1">Grade</label>
-                <select value={grade} onChange={(e) => setGrade(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2">
-                  <option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-slate-400 mb-1">Age</label>
-                <input type="number" value={age} onChange={(e) => setAge(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2" />
-              </div>
-              <div>
-                <label className="block text-slate-400 mb-1">Division</label>
-                <select value={gender} onChange={(e) => setGender(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2">
-                  <option value="Boy">Boy</option><option value="Girl">Girl</option>
-                </select>
-              </div>
-            </div>
+            <AthleteProfileFieldsSection
+              discipline={discipline}
+              setDiscipline={setDiscipline}
+              clubName={clubName}
+              setClubName={setClubName}
+              grade={grade}
+              setGrade={setGrade}
+              age={age}
+              setAge={setAge}
+              gender={gender}
+              setGender={setGender}
+              showLinkCoach={!profile.coach_id && !isCoachEditingAthlete}
+              linkCoachId={linkCoachId}
+              setLinkCoachId={setLinkCoachId}
+              linkInviteCode={linkInviteCode}
+              setLinkInviteCode={setLinkInviteCode}
+              linkErr={linkErr}
+            />
           )}
 
           {profile.role === 'coach' && (
