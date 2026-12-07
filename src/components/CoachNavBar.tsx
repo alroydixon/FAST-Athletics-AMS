@@ -1,8 +1,8 @@
 'use client';
 
-import { Users, HeartPulse, Stethoscope, CalendarRange, CalendarCheck, Trophy, Award, Gauge, Zap, FileSpreadsheet } from 'lucide-react';
+import { Users, HeartPulse, Stethoscope, CalendarRange, CalendarCheck, Trophy, Award, Gauge, Zap, FileSpreadsheet, Dumbbell } from 'lucide-react';
 
-export type CoachTab = 'squad' | 'wellness' | 'medical' | 'season' | 'meets' | 'records' | 'ape' | 'force' | 'relays' | 'import';
+export type CoachTab = 'squad' | 'wellness' | 'medical' | 'season' | 'meets' | 'records' | 'ape' | 'sc' | 'force' | 'relays' | 'import';
 
 const NAV_ITEMS: { id: CoachTab; label: string; Icon: any }[] = [
   { id: 'squad', label: 'Squad', Icon: Users },
@@ -12,6 +12,7 @@ const NAV_ITEMS: { id: CoachTab; label: string; Icon: any }[] = [
   { id: 'meets', label: 'Meets', Icon: CalendarCheck },
   { id: 'records', label: 'Records', Icon: Trophy },
   { id: 'ape', label: 'APE Score', Icon: Award },
+  { id: 'sc', label: 'S & C', Icon: Dumbbell },
   { id: 'force', label: 'Force Lab', Icon: Gauge },
   { id: 'relays', label: 'Relays', Icon: Zap },
   { id: 'import', label: 'Import', Icon: FileSpreadsheet },
@@ -34,20 +35,13 @@ export default function CoachNavBar({
     return true;
   });
 
-  const gridColsClass =
-    visibleItems.length === 8
-      ? 'sm:grid-cols-8'
-      : visibleItems.length === 9
-      ? 'sm:grid-cols-9'
-      : 'sm:grid-cols-10';
-
   return (
-    <div className={`grid grid-cols-3 ${gridColsClass} gap-1.5 bg-slate-900 p-1.5 rounded-xl border border-slate-800`}>
+    <div className="flex flex-wrap gap-1.5 bg-slate-900 p-1.5 rounded-xl border border-slate-800">
       {visibleItems.map(({ id, label, Icon }) => (
         <button
           key={id}
           onClick={() => onChange(id)}
-          className={`flex items-center justify-center gap-1 py-2.5 rounded-lg text-xs font-semibold ${
+          className={`flex-1 min-w-[84px] flex items-center justify-center gap-1 py-2.5 px-2 rounded-lg text-xs font-semibold ${
             tab === id ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'
           }`}
         >

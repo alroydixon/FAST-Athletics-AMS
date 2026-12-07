@@ -10,6 +10,7 @@ import AthleteDateAndTabsBar, { AthleteTab } from '@/components/AthleteDateAndTa
 import AthleteRacesTab from '@/components/AthleteRacesTab';
 import AthleteTrainingTab from '@/components/AthleteTrainingTab';
 import AthleteTestsCard from '@/components/AthleteTestsCard';
+import AthleteScTab from '@/components/AthleteScTab';
 import AthleteWellnessTab from '@/components/AthleteWellnessTab';
 import AthleteUpcomingMeetsCard from '@/components/AthleteUpcomingMeetsCard';
 import AthleteMeetDayTab from '@/components/AthleteMeetDayTab';
@@ -44,39 +45,44 @@ export default function AthleteDashboard() {
       setLoadError(profErr?.message || `No profile row found for user ID: ${user.id}`);
       return;
     }
-    if (prof.role === 'coach') return router.push('/coach');
-    if (prof.role === 'medical') return router.push('/medical');
-    setProfile({ ...prof, email: prof.email || user.email });
+    if (prof.role !== 'athlete') return router.push('/');
+    setProfile(prof);
 
-    const [rRes, sRes, tRes, wRes, mRes] = await Promise.all([
+    const [
+      { data: rData },
+      { data: sData },
+      { data: tData },
+      { data: wData },
+      { data: mData },
+    ] = await Promise.all([
       supabase.from('race_results').select('*').eq('athlete_id', user.id).order('race_date', { ascending: true }),
-      supabase.from('training_sessions').select('*, training_runs(*)').eq('athlete_id', user.id).order('session_date', { ascending: true }),
-      supabase.from('fitness_tests').select('*').eq('athlete_id', user.id).order('test_date', { ascending: true }),
+      supabase.from('training_sessions').select('*').eq('athlete_id', user.id).order('session_date', { ascending: false }),
+      supabase.from('fitness_tests').select('*').eq('athlete_id', user.id).order('test_date', { ascending: false }),
       supabase.from('wellness_logs').select('*').eq('athlete_id', user.id).order('log_date', { ascending: false }),
-      supabase.from('medical_records').select('*').eq('athlete_id', user.id).eq('is_cleared', false).order('incident_date', { ascending: false }),
+      supabase.from('medical_reports').select('*').eq('athlete_id', user.id).neq('status', 'Cleared').order('report_date', { ascending: false }),
     ]);
 
-    if (rRes.data) setRaces(rRes.data);
-    if (sRes.data) setSessions(sRes.data);
-    if (tRes.data) setTests(tRes.data);
-    if (wRes.data) setWellness(wRes.data);
-    if (mRes.data) setActiveMedical(mRes.data);
+    setRaces(rData || []);
+    setSessions(sData || []);
+    setTests(tData || []);
+    setWellness(wData || []);
+    setActiveMedical(mData || []);
 
     if (prof.coach_id) {
       const today = new Date().toISOString().slice(0, 10);
-      const { data: bData } = await supabase
+      const { data: blocks } = await supabase
         .from('training_blocks')
         .select('*')
         .eq('coach_id', prof.coach_id)
         .lte('start_date', today)
         .gte('end_date', today)
         .limit(1);
-      setActiveBlock(bData?.at(0) || null);
+      setActiveBlock(blocks && blocks.length > 0 ? blocks[0] : null);
     }
   }
 
   function applyQuickRange(days: number | null) {
-    if (!days) {
+    if (days === null) {
       setDateFrom('');
       setDateTo('');
       return;
@@ -84,46 +90,64 @@ export default function AthleteDashboard() {
     const end = new Date();
     const start = new Date();
     start.setDate(end.getDate() - days);
-    setDateFrom(start.toISOString().slice(0, 10));
     setDateTo(end.toISOString().slice(0, 10));
+    setDateFrom(start.toISOString().slice(0, 10));
   }
 
-  const inRange = (d: string) => (!dateFrom || d >= dateFrom) && (!dateTo || d <= dateTo);
+  const filteredRaces = useMemo(() => {
+    return races.filter((r) => (!dateFrom || r.race_date >= dateFrom) && (!dateTo || r.race_date <= dateTo));
+  }, [races, dateFrom, dateTo]);
 
-  const filteredRaces = useMemo(() => races.filter((r) => inRange(r.race_date)), [races, dateFrom, dateTo]);
-  const filteredSessions = useMemo(() => sessions.filter((s) => inRange(s.session_date)), [sessions, dateFrom, dateTo]);
-  const filteredTests = useMemo(() => tests.filter((t) => inRange(t.test_date)), [tests, dateFrom, dateTo]);
-  const filteredWellness = useMemo(() => wellness.filter((w) => inRange(w.log_date)), [wellness, dateFrom, dateTo]);
+  const filteredSessions = useMemo(() => {
+    return sessions.filter((s) => (!dateFrom || s.session_date >= dateFrom) && (!dateTo || s.session_date <= dateTo));
+  }, [sessions, dateFrom, dateTo]);
 
-  if (!profile) {
+  const filteredWellness = useMemo(() => {
+    return wellness.filter((w) => (!dateFrom || w.log_date >= dateFrom) && (!dateTo || w.log_date <= dateTo));
+  }, [wellness, dateFrom, dateTo]);
+
+  if (loadError) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white p-8 space-y-4">
-        <p className="text-sm text-slate-300">Loading athlete portal...</p>
-        {loadError && (
-          <div className="bg-rose-950/60 border border-rose-700 text-rose-200 p-4 rounded-xl text-xs max-w-lg space-y-3">
-            <p><strong>Database Message:</strong> {loadError}</p>
-            <button onClick={async () => { await supabase.auth.signOut(); router.push('/'); }} className="bg-emerald-500 text-slate-950 font-semibold px-3 py-1.5 rounded-lg">
-              Sign Out &amp; Return to Login
-            </button>
-          </div>
-        )}
+      <div className="min-h-screen bg-slate-950 text-white p-8 flex items-center justify-center">
+        <div className="max-w-md bg-slate-900 border border-rose-700 rounded-2xl p-6 space-y-3 text-sm">
+          <h2 className="text-base font-bold text-rose-400">Athlete Profile Error</h2>
+          <p className="text-slate-300">{loadError}</p>
+          <button
+            onClick={async () => {
+              await supabase.auth.signOut();
+              router.push('/');
+            }}
+            className="px-4 py-2 rounded-lg bg-emerald-500 text-slate-950 font-semibold text-xs"
+          >
+            Back to Sign In
+          </button>
+        </div>
       </div>
     );
   }
 
-  return (
-    <div className="min-h-screen bg-slate-950 text-white pb-12">
-      <AthleteHeader
-        profile={profile}
-        latestScore={wellness.at(0)?.composite_score}
-        onProfileUpdated={(updated) => setProfile(updated)}
-        onEditClick={() => setEditingProfile(true)}
-        onSignOut={async () => { await supabase.auth.signOut(); router.push('/'); }}
-      />
+  if (!profile) return <div className="min-h-screen bg-slate-950 text-white p-8">Loading Athlete Portal...</div>;
 
-      <main className="max-w-5xl mx-auto px-4 mt-6 space-y-6">
-        <AthleteRehabBanner activeCases={activeMedical} />
-<AthleteWellnessReminderBanner wellnessLogs={wellness} onLogClick={() => setTab('wellness')} />
+  return (
+    <div className="min-h-screen bg-slate-950 text-white p-4 sm:p-8">
+      <div className="max-w-6xl mx-auto space-y-6">
+        <AthleteHeader
+          profile={profile}
+          races={races}
+          tests={tests}
+          onEditProfile={() => setEditingProfile(true)}
+          onSignOut={async () => {
+            await supabase.auth.signOut();
+            router.push('/');
+          }}
+        />
+
+        <AthleteRehabBanner activeMedical={activeMedical} />
+
+        <AthleteWellnessReminderBanner
+          wellness={wellness}
+          onGoToWellness={() => setTab('wellness')}
+        />
 
         <AthleteDateAndTabsBar
           activeBlock={activeBlock}
@@ -139,37 +163,55 @@ export default function AthleteDashboard() {
         {tab === 'races' && (
           <AthleteRacesTab
             athleteId={profile.id}
+            coachId={profile.coach_id}
             discipline={profile.coaching_discipline}
+            gender={profile.gender}
+            age={profile.age}
+            grade={profile.grade}
             races={filteredRaces}
-            wellness={wellness}
             onSaved={loadData}
           />
         )}
+
         {tab === 'training' && (
           <div className="space-y-6">
             <AthleteTrainingTab
               athleteId={profile.id}
-              discipline={profile.coaching_discipline}
               sessions={filteredSessions}
-              races={races}
+              onSaved={loadData}
+            />
+            <AthleteTestsCard
+              athleteId={profile.id}
               tests={tests}
               onSaved={loadData}
             />
-            <AthleteTestsCard athleteId={profile.id} tests={filteredTests} onSaved={loadData} />
           </div>
         )}
-        {tab === 'wellness' && <AthleteWellnessTab athleteId={profile.id} logs={filteredWellness} onSaved={loadData} />}
-       {tab === 'meetday' && (
-  <AthleteMeetDayTab
-    athleteId={profile.id}
-    coachId={profile.coach_id}
-    discipline={profile.coaching_discipline}
-  />
-)}
-      </main>
+
+        {tab === 'sc' && <AthleteScTab profile={profile} tests={tests} />}
+
+        {tab === 'wellness' && (
+          <AthleteWellnessTab
+            athleteId={profile.id}
+            wellness={filteredWellness}
+            onSaved={loadData}
+          />
+        )}
+
+        {tab === 'meetday' && (
+          <div className="space-y-6">
+            <AthleteUpcomingMeetsCard coachId={profile.coach_id} />
+            <AthleteMeetDayTab athleteId={profile.id} />
+          </div>
+        )}
+      </div>
 
       {editingProfile && (
-        <ProfileSettingsModal profile={profile} onUpdated={(updated) => setProfile(updated)} onClose={() => setEditingProfile(false)} />
+        <ProfileSettingsModal
+          profile={profile}
+          onClose={() => setEditingProfile(false)}
+          onSaved={(updated) => setProfile(updated)}
+        />
       )}
     </div>
   );
