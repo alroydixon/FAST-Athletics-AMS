@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 import AthleteHeader from '@/components/AthleteHeader';
+import IndependentSponsorBanner from '@/components/IndependentSponsorBanner';
 import AthleteRehabBanner from '@/components/AthleteRehabBanner';
 import AthleteWellnessReminderBanner from '@/components/AthleteWellnessReminderBanner';
 import AthleteDateAndTabsBar, { AthleteTab } from '@/components/AthleteDateAndTabsBar';
@@ -123,6 +124,8 @@ export default function AthleteDashboard() {
       />
 
       <main className="max-w-5xl mx-auto px-4 mt-6 space-y-6">
+        <IndependentSponsorBanner isIndependent={!profile.coach_id} />
+
         <AthleteRehabBanner activeCases={activeMedical} />
 <AthleteWellnessReminderBanner wellnessLogs={wellness} onLogClick={() => setTab('wellness')} />
 
