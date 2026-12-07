@@ -52,7 +52,7 @@ export default function AthleteHeader({
       <div className="max-w-5xl mx-auto space-y-3">
         {isIndependent && (
           <div className="flex items-center justify-between pb-2.5 border-b border-slate-800/80">
-            <FastAthleticsLogo variant="compact" />
+            <FastAthleticsLogo size="sm" />
             <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
               Independent Athlete Portal
             </span>
