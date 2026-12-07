@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { CoachingDiscipline } from '@/lib/disciplines';
 
 export default function AuthSignupFields({
@@ -49,6 +50,12 @@ export default function AuthSignupFields({
   platformKey: string;
   setPlatformKey: (v: string) => void;
 }) {
+  const [soloAthlete, setSoloAthlete] = useState(false);
+
+  useEffect(() => {
+    if (coachId.trim()) setSoloAthlete(false);
+  }, [coachId]);
+
   return (
     <div className="space-y-3">
       <div>
@@ -145,17 +152,54 @@ export default function AuthSignupFields({
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs text-slate-400 mb-1">Coach ID (from Invite Link)</label>
+          <label className="flex items-start gap-2 bg-slate-950 border border-slate-800 rounded-lg p-2.5 cursor-pointer text-xs">
             <input
-              required
-              type="text"
-              value={coachId}
-              onChange={(e) => setCoachId(e.target.value)}
-              placeholder="Paste Coach UUID"
-              className="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono text-white"
+              type="checkbox"
+              checked={soloAthlete}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setSoloAthlete(checked);
+                if (checked) {
+                  setCoachId('');
+                  setInviteCode('');
+                }
+              }}
+              className="mt-0.5 accent-emerald-500"
             />
-          </div>
+            <div>
+              <strong className="text-emerald-300 block">My coach is not on FAST Athletics AMS yet</strong>
+              <span className="text-[11px] text-slate-400">
+                Sign up as an independent athlete to track your own races, APE points, training &amp; wellness.
+              </span>
+            </div>
+          </label>
+
+          {!soloAthlete && (
+            <div className="space-y-2">
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">Coach ID (from Invite Link)</label>
+                <input
+                  required
+                  type="text"
+                  value={coachId}
+                  onChange={(e) => setCoachId(e.target.value)}
+                  placeholder="Paste Coach UUID"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">Squad Access Code</label>
+                <input
+                  required
+                  type="text"
+                  value={inviteCode}
+                  onChange={(e) => setInviteCode(e.target.value)}
+                  placeholder="Enter Squad Code from Coach"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white"
+                />
+              </div>
+            </div>
+          )}
         </>
       )}
 
