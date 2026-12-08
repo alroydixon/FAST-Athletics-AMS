@@ -9,10 +9,14 @@ export default function IndependentSponsorBanner({
   isIndependent,
   isPro = false,
   athleteName = '',
+  trialDaysRemaining = 14,
+  trialExpired = false,
 }: {
   isIndependent: boolean;
   isPro?: boolean;
   athleteName?: string;
+  trialDaysRemaining?: number;
+  trialExpired?: boolean;
 }) {
   const [banner, setBanner] = useState<any>(null);
   const [imgFailed, setImgFailed] = useState(false);
@@ -54,7 +58,7 @@ export default function IndependentSponsorBanner({
               <Sparkles className="w-4 h-4" />
             </span>
             <div>
-              <strong className="text-white block">Free Independent Athlete Plan</strong>
+              <div className="flex items-center gap-2 flex-wrap"><strong className="text-white">Free Independent Athlete Plan</strong><span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${trialExpired ? "bg-rose-500/20 border border-rose-500/40 text-rose-300" : "bg-amber-500/20 border border-amber-500/40 text-amber-300"}`}>{trialExpired ? "14-Day Free Trial Ended • Wellness Only" : `${trialDaysRemaining} ${trialDaysRemaining === 1 ? "day" : "days"} left in free trial`}</span></div>
               <p className="text-[11px] text-slate-400">
                 Tracking races, APE/WA scores, training &amp; wellness free.
               </p>
@@ -117,7 +121,7 @@ export default function IndependentSponsorBanner({
           </a>
 
           <div className="px-3.5 py-2 bg-slate-950/80 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-            <span className="text-slate-400">Free Independent Athlete Tier</span>
+            <span className="text-slate-300 font-semibold">{trialExpired ? "14-Day Free Trial Ended • Daily Wellness Active" : `Free Trial: ${trialDaysRemaining} ${trialDaysRemaining === 1 ? "day" : "days"} remaining`}</span>
             <button
               type="button"
               onClick={() => setShowProModal(true)}
