@@ -7,6 +7,7 @@ import AuthSignupFields from '@/components/AuthSignupFields';
 import PopiaConsentBox from '@/components/PopiaConsentBox';
 import FastAthleticsLogo from '@/components/FastAthleticsLogo';
 import { submitAuthForm } from '@/lib/authSubmission';
+import { supabase } from '@/lib/supabase';
 import { CoachingDiscipline } from '@/lib/disciplines';
 import { ArrowUpRight } from 'lucide-react';
 
@@ -31,6 +32,8 @@ function AuthForm() {
   const [popiaAccepted, setPopiaAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [resetMsg, setResetMsg] = useState('');
+  const [sendingReset, setSendingReset] = useState(false);
 
   useEffect(() => {
     const qRole = searchParams.get('role');
@@ -54,6 +57,22 @@ function AuthForm() {
       setDiscipline(qDiscipline);
     }
   }, [searchParams]);
+
+  async function handleForgotPassword() {
+    if (!email.trim()) {
+      setErrorMsg("Enter your email address above first, then click Forgot password.");
+      return;
+    }
+    setSendingReset(true);
+    setErrorMsg("");
+    setResetMsg("");
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setSendingReset(false);
+    if (error) setErrorMsg(error.message);
+    else setResetMsg("Password reset link sent! Check your email inbox (and spam folder).");
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -161,7 +180,14 @@ function AuthForm() {
           </div>
 
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Password</label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-xs text-slate-400">Password</label>
+              {mode === 'login' && (
+                <button type="button" disabled={sendingReset} onClick={handleForgotPassword} className="text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold">
+                  {sendingReset ? "Sending..." : "Forgot password?"}
+                </button>
+              )}
+            </div>
             <input
               required
               type="password"
@@ -179,6 +205,12 @@ function AuthForm() {
               accepted={popiaAccepted}
               onChange={setPopiaAccepted}
             />
+          )}
+
+          {resetMsg && (
+            <p className="text-xs text-emerald-300 bg-emerald-950/60 border border-emerald-700 p-2 rounded">
+              {resetMsg}
+            </p>
           )}
 
           {errorMsg && (
