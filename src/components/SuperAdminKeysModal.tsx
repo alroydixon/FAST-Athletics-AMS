@@ -4,11 +4,12 @@ import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
 import SuperAdminKeysTab from './SuperAdminKeysTab';
 import SuperAdminClientRosterTab from './SuperAdminClientRosterTab';
+import SuperAdminIndependentTab from './SuperAdminIndependentTab';
 import SuperAdminSponsorsTab from './SuperAdminSponsorsTab';
-import { KeyRound, X, Users, Megaphone } from 'lucide-react';
+import { KeyRound, X, Users, Megaphone, Crown } from 'lucide-react';
 
 export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }) {
-  const [tab, setTab] = useState<'keys' | 'roster' | 'sponsors'>('keys');
+  const [tab, setTab] = useState<'keys' | 'roster' | 'independent' | 'sponsors'>('keys');
   const [keys, setKeys] = useState<any[]>([]);
   const [roster, setRoster] = useState<any[]>([]);
   const [saving, setSaving] = useState(false);
@@ -104,6 +105,16 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
     if (!error) fetchRoster();
   }
 
+  async function toggleAthletePro(userId: string) {
+    const { error } = await supabase.rpc('admin_toggle_athlete_pro', { p_user_id: userId });
+    if (!error) await fetchRoster();
+  }
+
+  const independentAthletes = useMemo(
+    () => roster.filter((u) => u.role === 'athlete' && !u.coach_id && !u.program_manager_id),
+    [roster]
+  );
+
   const seatStats = useMemo(() => {
     const active = roster.filter((u) => !u.is_suspended);
     return {
@@ -172,7 +183,16 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
               tab === 'roster' ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-slate-300 hover:text-white'
             }`}
           >
-            <Users className="w-3.5 h-3.5" /> Client Roster &amp; Seats ({roster.length})
+            <Users className="w-3.5 h-3.5" /> Client Roster ({roster.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('independent')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition ${
+              tab === 'independent' ? 'bg-purple-400 text-slate-950' : 'bg-slate-800 text-slate-300 hover:text-white'
+            }`}
+          >
+            <Crown className="w-3.5 h-3.5" /> Independent Athletes ({independentAthletes.length})
           </button>
           <button
             type="button"
@@ -198,6 +218,12 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
         )}
         {tab === 'roster' && (
           <SuperAdminClientRosterTab roster={roster} onToggleSuspension={toggleUserSuspension} />
+        )}
+        {tab === 'independent' && (
+          <SuperAdminIndependentTab
+            independentAthletes={independentAthletes}
+            onTogglePro={toggleAthletePro}
+          />
         )}
         {tab === 'sponsors' && <SuperAdminSponsorsTab />}
       </div>
