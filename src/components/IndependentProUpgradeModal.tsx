@@ -9,7 +9,7 @@ export default function IndependentProUpgradeModal({
   athleteName?: string;
   onClose: () => void;
 }) {
-  const whatsappUrl = "https://wa.me" + encodeURIComponent("Hi FAST Athletics AMS! I would like to upgrade to Pro Athlete (Ad-Free + Force Lab & Biomechanics).");
+  const mailtoUrl = "mailto:info@teamfast.co.za?subject=" + encodeURIComponent("Pro Independent Athlete Upgrade Request") + "&body=" + encodeURIComponent("Hi Team FAST,\n\nI would like to upgrade my independent athlete account (" + (athleteName || "Athlete") + ") to Pro Athlete (Ad-Free + Force Lab & Biomechanics).\n\nPlease send payment / activation details.\n\nThanks!");
 
   return (
     <div onClick={onClose} className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
@@ -50,12 +50,12 @@ export default function IndependentProUpgradeModal({
         </ul>
 
         <a
-          href={whatsappUrl}
+          href={mailtoUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="block w-full text-center py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition"
         >
-          Request Pro Activation via WhatsApp
+          Request Pro Activation via Email
         </a>
       </div>
     </div>
