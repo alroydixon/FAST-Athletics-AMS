@@ -122,6 +122,8 @@ export default function AthleteDashboard() {
     );
   }
 
+  const trial = getIndependentTrialStatus(profile);
+
   return (
     <div className="min-h-screen bg-slate-950 text-white pb-12">
       <AthleteHeader
