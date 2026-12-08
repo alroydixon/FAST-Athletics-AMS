@@ -12,6 +12,8 @@ import AthleteRacesTab from '@/components/AthleteRacesTab';
 import AthleteTrainingTab from '@/components/AthleteTrainingTab';
 import AthleteTestsCard from '@/components/AthleteTestsCard';
 import AthleteScTab from '@/components/AthleteScTab';
+import CoachForcePredictorTab from '@/components/CoachForcePredictorTab';
+import ProBiomechanicsLockCard from '@/components/ProBiomechanicsLockCard';
 import AthleteWellnessTab from '@/components/AthleteWellnessTab';
 import AthleteUpcomingMeetsCard from '@/components/AthleteUpcomingMeetsCard';
 import AthleteMeetDayTab from '@/components/AthleteMeetDayTab';
@@ -137,7 +139,7 @@ export default function AthleteDashboard() {
           setDateTo={setDateTo}
           applyQuickRange={applyQuickRange}
           tab={tab}
-          setTab={setTab} hasCoach={Boolean(profile.coach_id)}
+          setTab={setTab} hasCoach={Boolean(profile.coach_id)} isPro={Boolean(profile.is_pro)}
         />
 
         {tab === 'races' && (
@@ -163,6 +165,13 @@ export default function AthleteDashboard() {
           </div>
         )}
         {tab === 'sc' && <AthleteScTab profile={profile} tests={tests} />}
+        {tab === 'forcelab' && (
+          profile.is_pro ? (
+            <CoachForcePredictorTab athletes={[profile]} races={races} tests={tests} discipline={profile.coaching_discipline} />
+          ) : (
+            <ProBiomechanicsLockCard athleteName={profile.full_name} testCount={tests.length} />
+          )
+        )}
 
         {tab === 'wellness' && <AthleteWellnessTab athleteId={profile.id} logs={filteredWellness} onSaved={loadData} />}
        {tab === 'meetday' && (
