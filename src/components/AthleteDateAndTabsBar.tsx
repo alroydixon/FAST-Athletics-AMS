@@ -1,6 +1,6 @@
 'use client';
 
-import { Trophy, Dumbbell, HeartPulse, Timer, Calendar, Flame, Gauge } from 'lucide-react';
+import { Trophy, Dumbbell, HeartPulse, Timer, Calendar, Flame, Gauge, Lock } from 'lucide-react';
 
 export type AthleteTab = 'races' | 'training' | 'sc' | 'forcelab' | 'wellness' | 'meetday';
 
@@ -15,6 +15,7 @@ export default function AthleteDateAndTabsBar({
   setTab,
   hasCoach = true,
   isPro = false,
+  trialExpired = false,
 }: {
   activeBlock: any;
   dateFrom: string;
@@ -26,6 +27,7 @@ export default function AthleteDateAndTabsBar({
   setTab: (t: AthleteTab) => void;
   hasCoach?: boolean;
   isPro?: boolean;
+  trialExpired?: boolean;
 }) {
   return (
     <div className="space-y-4">
@@ -59,11 +61,11 @@ export default function AthleteDateAndTabsBar({
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-slate-900 p-1.5 rounded-xl border border-slate-800">
-        <button onClick={() => setTab('races')} className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-semibold ${tab === 'races' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}>
-          <Trophy className="w-4 h-4" /> Performance
+        <button onClick={() => setTab('races')} className={`flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-xs font-semibold ${tab === 'races' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}>
+          {trialExpired ? <Lock className="w-3.5 h-3.5 text-amber-400" /> : <Trophy className="w-4 h-4" />} Performance
         </button>
-        <button onClick={() => setTab('training')} className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-semibold ${tab === 'training' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}>
-          <Dumbbell className="w-4 h-4" /> Training &amp; Tests
+        <button onClick={() => setTab('training')} className={`flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-xs font-semibold ${tab === 'training' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}>
+          {trialExpired ? <Lock className="w-3.5 h-3.5 text-amber-400" /> : <Dumbbell className="w-4 h-4" />} Training &amp; Tests
         </button>
         {hasCoach ? (
           <button onClick={() => setTab('sc')} className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-semibold ${tab === 'sc' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}>
@@ -71,14 +73,14 @@ export default function AthleteDateAndTabsBar({
           </button>
         ) : (
           <button onClick={() => setTab('forcelab')} className={`flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-xs font-semibold ${tab === 'forcelab' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}>
-            <Gauge className="w-4 h-4" /> Force Lab {!isPro && <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 font-extrabold">PRO</span>}
+            {trialExpired ? <Lock className="w-3.5 h-3.5 text-amber-400" /> : <Gauge className="w-4 h-4" />} Force Lab {!isPro && <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 font-extrabold">PRO</span>}
           </button>
         )}
         <button onClick={() => setTab('wellness')} className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-semibold ${tab === 'wellness' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}>
           <HeartPulse className="w-4 h-4" /> Daily Wellness
         </button>
-        <button onClick={() => setTab('meetday')} className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-semibold ${tab === 'meetday' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}>
-          <Timer className="w-4 h-4" /> Meet Day
+        <button onClick={() => setTab('meetday')} className={`flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-xs font-semibold ${tab === 'meetday' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}>
+          {trialExpired ? <Lock className="w-3.5 h-3.5 text-amber-400" /> : <Timer className="w-4 h-4" />} Meet Day
         </button>
       </div>
     </div>

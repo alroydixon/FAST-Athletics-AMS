@@ -14,6 +14,8 @@ import AthleteTestsCard from '@/components/AthleteTestsCard';
 import AthleteScTab from '@/components/AthleteScTab';
 import CoachForcePredictorTab from '@/components/CoachForcePredictorTab';
 import ProBiomechanicsLockCard from '@/components/ProBiomechanicsLockCard';
+import IndependentTrialLockCard from '@/components/IndependentTrialLockCard';
+import { getIndependentTrialStatus } from '@/lib/independentTrial';
 import AthleteWellnessTab from '@/components/AthleteWellnessTab';
 import AthleteUpcomingMeetsCard from '@/components/AthleteUpcomingMeetsCard';
 import AthleteMeetDayTab from '@/components/AthleteMeetDayTab';
@@ -50,7 +52,11 @@ export default function AthleteDashboard() {
     }
     if (prof.role === 'coach') return router.push('/coach');
     if (prof.role === 'medical') return router.push('/medical');
-    setProfile({ ...prof, email: prof.email || user.email });
+    const mergedProf = { ...prof, email: prof.email || user.email, auth_created_at: user.created_at };
+    setProfile(mergedProf);
+    if (getIndependentTrialStatus(mergedProf).isTrialExpired) {
+      setTab('wellness');
+    }
 
     const [rRes, sRes, tRes, wRes, mRes] = await Promise.all([
       supabase.from('race_results').select('*').eq('athlete_id', user.id).order('race_date', { ascending: true }),
@@ -126,7 +132,7 @@ export default function AthleteDashboard() {
       />
 
       <main className="max-w-5xl mx-auto px-4 mt-6 space-y-6">
-        <IndependentSponsorBanner isIndependent={!profile.coach_id} isPro={Boolean(profile.is_pro)} athleteName={profile.full_name} />
+        <IndependentSponsorBanner isIndependent={!profile.coach_id} isPro={Boolean(profile.is_pro)} trialExpired={trial.isTrialExpired} athleteName={profile.full_name} />
 
         <AthleteRehabBanner activeCases={activeMedical} />
 <AthleteWellnessReminderBanner wellnessLogs={wellness} onLogClick={() => setTab('wellness')} />
@@ -142,7 +148,7 @@ export default function AthleteDashboard() {
           setTab={setTab} hasCoach={Boolean(profile.coach_id)} isPro={Boolean(profile.is_pro)}
         />
 
-        {tab === 'races' && (
+        {tab === 'races' && (trial.isTrialExpired ? <IndependentTrialLockCard featureName="Performance & APE Scoring" athleteName={profile.full_name} onGoToWellness={() => setTab('wellness')} /> : (
           <AthleteRacesTab
             athleteId={profile.id}
             discipline={profile.coaching_discipline}
@@ -150,8 +156,8 @@ export default function AthleteDashboard() {
             wellness={wellness}
             onSaved={loadData}
           />
-        )}
-        {tab === 'training' && (
+        ))}
+        {tab === 'training' && (trial.isTrialExpired ? <IndependentTrialLockCard featureName="Training Sessions & Fitness Tests" athleteName={profile.full_name} onGoToWellness={() => setTab('wellness')} /> : (
           <div className="space-y-6">
             <AthleteTrainingTab
               athleteId={profile.id}
@@ -163,7 +169,7 @@ export default function AthleteDashboard() {
             />
             <AthleteTestsCard athleteId={profile.id} tests={filteredTests} onSaved={loadData} isProLocked={!profile.coach_id && !profile.is_pro} athleteName={profile.full_name} />
           </div>
-        )}
+        ))}
         {tab === 'sc' && <AthleteScTab profile={profile} tests={tests} />}
         {tab === 'forcelab' && (
           profile.is_pro ? (
@@ -174,7 +180,7 @@ export default function AthleteDashboard() {
         )}
 
         {tab === 'wellness' && <AthleteWellnessTab athleteId={profile.id} logs={filteredWellness} onSaved={loadData} />}
-       {tab === 'meetday' && (
+       {tab === 'meetday' && (trial.isTrialExpired ? <IndependentTrialLockCard featureName="Meet Day & Competition Countdown" athleteName={profile.full_name} onGoToWellness={() => setTab('wellness')} /> : (
   <div className="space-y-6">
     <AthleteUpcomingMeetsCard athleteId={profile.id} coachId={profile.coach_id} />
     <AthleteMeetDayTab
@@ -183,7 +189,7 @@ export default function AthleteDashboard() {
     discipline={profile.coaching_discipline}
   />
   </div>
-)}
+))}
       </main>
 
       {editingProfile && (
