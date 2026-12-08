@@ -64,7 +64,7 @@ export default function IndependentSponsorBanner({
           <button
             type="button"
             onClick={() => setShowProModal(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-[11px] transition shrink-0"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-[11px] text-center leading-snug transition"
           >
             <Crown className="w-3.5 h-3.5 text-amber-400" />
             Upgrade to Pro Athlete (Ad-Free + Force Lab &amp; Biomechanics)
