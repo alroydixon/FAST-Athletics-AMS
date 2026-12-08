@@ -1,6 +1,7 @@
 'use client';
 
 import AthleteBiomechanicsGraphs from './AthleteBiomechanicsGraphs';
+import ProBiomechanicsLockCard from './ProBiomechanicsLockCard';
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import {
@@ -14,10 +15,14 @@ export default function AthleteTestsCard({
   athleteId,
   tests,
   onSaved,
+  isProLocked = false,
+  athleteName = '',
 }: {
   athleteId: string;
   tests: any[];
   onSaved: () => void;
+  isProLocked?: boolean;
+  athleteName?: string;
 }) {
   const [testDate, setTestDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [weight, setWeight] = useState('60');
@@ -161,7 +166,11 @@ export default function AthleteTestsCard({
         </button>
       </form>
 
-      {latest && pwr && (
+      {isProLocked ? (
+        <ProBiomechanicsLockCard athleteName={athleteName} testCount={tests.length} />
+      ) : (
+        <>
+          {latest && pwr && (
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3 text-xs">
           <div className="flex flex-wrap justify-between items-center gap-2">
             <span className="font-bold text-emerald-400 flex items-center gap-2 flex-wrap">
@@ -214,6 +223,8 @@ export default function AthleteTestsCard({
         </div>
       )}
       <AthleteBiomechanicsGraphs tests={tests} />
+        </>
+      )}
     </div>
   );
 }
