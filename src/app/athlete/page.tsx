@@ -106,6 +106,7 @@ export default function AthleteDashboard() {
   const filteredWellness = useMemo(() => wellness.filter((w) => inRange(w.log_date)), [wellness, dateFrom, dateTo]);
 
   if (!profile) {
+  const trial = getIndependentTrialStatus(profile);
     return (
       <div className="min-h-screen bg-slate-950 text-white p-8 space-y-4">
         <p className="text-sm text-slate-300">Loading athlete portal...</p>
@@ -132,7 +133,7 @@ export default function AthleteDashboard() {
       />
 
       <main className="max-w-5xl mx-auto px-4 mt-6 space-y-6">
-        <IndependentSponsorBanner isIndependent={!profile.coach_id} isPro={Boolean(profile.is_pro)} trialExpired={trial.isTrialExpired} athleteName={profile.full_name} />
+        <IndependentSponsorBanner isIndependent={!profile.coach_id} isPro={Boolean(profile.is_pro)} athleteName={profile.full_name} />
 
         <AthleteRehabBanner activeCases={activeMedical} />
 <AthleteWellnessReminderBanner wellnessLogs={wellness} onLogClick={() => setTab('wellness')} />
@@ -145,7 +146,7 @@ export default function AthleteDashboard() {
           setDateTo={setDateTo}
           applyQuickRange={applyQuickRange}
           tab={tab}
-          setTab={setTab} hasCoach={Boolean(profile.coach_id)} isPro={Boolean(profile.is_pro)}
+          setTab={setTab} hasCoach={Boolean(profile.coach_id)} isPro={Boolean(profile.is_pro)} trialExpired={trial.isTrialExpired}
         />
 
         {tab === 'races' && (trial.isTrialExpired ? <IndependentTrialLockCard featureName="Performance & APE Scoring" athleteName={profile.full_name} onGoToWellness={() => setTab('wellness')} /> : (
