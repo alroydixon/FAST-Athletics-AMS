@@ -37,9 +37,7 @@ export async function POST(req: NextRequest) {
     const isSandbox = process.env.PAYFAST_SANDBOX !== 'false';
     const merchantId = (process.env.PAYFAST_MERCHANT_ID || '10000100').trim();
     const merchantKey = (process.env.PAYFAST_MERCHANT_KEY || '46f0cd694581a').trim();
-    const passphrase = (
-      process.env.PAYFAST_PASSPHRASE || (merchantId === '10000100' ? 'jt7NOE43FZPn' : '')
-    ).trim();
+    const passphrase = merchantId === "10000100" ? "" : (process.env.PAYFAST_PASSPHRASE || "").trim();
 
     const origin = new URL(req.url).origin;
     const nameParts = (fullName || 'FAST Athlete').trim().split(/\s+/);

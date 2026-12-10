@@ -46,10 +46,8 @@ export async function POST(req: NextRequest) {
       data[key] = value;
     });
 
-    const mId = (process.env.PAYFAST_MERCHANT_ID || '10000100').trim();
-    const passphrase = (
-      process.env.PAYFAST_PASSPHRASE || (mId === '10000100' ? 'jt7NOE43FZPn' : '')
-    ).trim();
+    const merchantId = (process.env.PAYFAST_MERCHANT_ID || '10000100').trim();
+    const passphrase = merchantId === "10000100" ? "" : (process.env.PAYFAST_PASSPHRASE || "").trim();
 
     const isValid = verifySignature(data, data.signature || '', passphrase);
     if (!isValid) {
