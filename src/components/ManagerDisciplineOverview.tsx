@@ -174,7 +174,10 @@ export default function ManagerDisciplineOverview({
         <ManagerAthleteReadOnlyModal
           athlete={inspectAthlete}
           discipline={discipline}
+          clubName={managerName}
           races={races.filter((r) => r.athlete_id === inspectAthlete.id)}
+          wellness={wellness.filter((w) => w.athlete_id === inspectAthlete.id)}
+          medical={medical.filter((m) => m.athlete_id === inspectAthlete.id)}
           onClose={() => setInspectAthlete(null)}
         />
       )}

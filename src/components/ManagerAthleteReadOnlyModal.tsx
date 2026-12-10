@@ -1,19 +1,61 @@
 'use client';
 
+import { useState } from 'react';
+import { supabase } from '@/lib/supabase';
+import AthletePassportModal from './AthletePassportModal';
+
 import { formatMark } from '@/lib/disciplines';
-import { X } from 'lucide-react';
+import { X, Award } from 'lucide-react';
 
 export default function ManagerAthleteReadOnlyModal({
   athlete,
   races,
+  wellness = [],
+  medical = [],
+  clubName = 'FAST Athletics Program',
   discipline,
   onClose,
 }: {
   athlete: any;
   races: any[];
+  wellness?: any[];
+  medical?: any[];
+  clubName?: string;
   discipline: string;
   onClose: () => void;
 }) {
+  const [showPassport, setShowPassport] = useState(false);
+  const [loadingPassport, setLoadingPassport] = useState(false);
+  const [tests, setTests] = useState<any[]>([]);
+  const [sessions, setSessions] = useState<any[]>([]);
+
+  async function openSelectionPassport() {
+    setLoadingPassport(true);
+    const [tRes, sRes] = await Promise.all([
+      supabase.from('fitness_tests').select('*').eq('athlete_id', athlete.id).order('test_date', { ascending: true }),
+      supabase.from('training_sessions').select('*, training_runs(*)').eq('athlete_id', athlete.id).order('session_date', { ascending: true }),
+    ]);
+    setTests(tRes.data || []);
+    setSessions(sRes.data || []);
+    setLoadingPassport(false);
+    setShowPassport(true);
+  }
+
+  if (showPassport) {
+    return (
+      <AthletePassportModal
+        athlete={athlete}
+        discipline={discipline}
+        clubName={clubName}
+        races={races}
+        tests={tests}
+        sessions={sessions}
+        wellness={wellness}
+        medical={medical}
+        onClose={() => setShowPassport(false)}
+      />
+    );
+  }
   return (
     <div onClick={onClose} className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
       <div
@@ -27,9 +69,14 @@ export default function ManagerAthleteReadOnlyModal({
               {athlete.grade || ''} {athlete.age ? `• ${athlete.age} yrs` : ''} • {athlete.gender || ''}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="p-1.5 rounded-lg bg-slate-800 text-slate-300">
+          <div className="flex items-center gap-2">
+            <button type="button" disabled={loadingPassport} onClick={openSelectionPassport} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold transition">
+              <Award className="w-3.5 h-3.5" /> {loadingPassport ? 'Loading Passport...' : 'Selection Passport / PDF'}
+            </button>
+            <button type="button" onClick={onClose} className="p-1.5 rounded-lg bg-slate-800 text-slate-300">
             <X className="w-4 h-4" />
-          </button>
+            </button>
+          </div>
         </div>
 
         <table className="w-full text-left">
