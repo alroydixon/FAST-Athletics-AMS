@@ -17,8 +17,12 @@ export default function ManagerHeaderAndFilters({
   setDateFrom,
   setDateTo,
   applyQuickRange,
+  athletes = [],
   selectedDiscipline,
   setSelectedDiscipline,
+  disciplineCoaches = [],
+  selectedCoachId,
+  setSelectedCoachId,
 }: {
   manager: any;
   coaches: any[];
@@ -33,8 +37,12 @@ export default function ManagerHeaderAndFilters({
   setDateFrom: (v: string) => void;
   setDateTo: (v: string) => void;
   applyQuickRange: (days: number | null) => void;
+  athletes?: any[];
   selectedDiscipline: CoachingDiscipline;
   setSelectedDiscipline: (d: CoachingDiscipline) => void;
+  disciplineCoaches?: any[];
+  selectedCoachId: string;
+  setSelectedCoachId: (id: string) => void;
 }) {
   return (
     <>
@@ -99,6 +107,26 @@ export default function ManagerHeaderAndFilters({
               </button>
             );
           })}
+        </div>
+      </div>
+      <div className="max-w-6xl mx-auto px-4 mt-3">
+        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-slate-400 font-semibold px-2">Coach Squad:</span>
+          {disciplineCoaches.map((c: any) => {
+            const count = athletes.filter((a: any) => !a.is_archived && a.coach_id === c.id).length;
+            const active = selectedCoachId === c.id;
+            return (
+              <button key={c.id} type="button" onClick={() => setSelectedCoachId(c.id)} className={`px-3 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5 ${active ? "bg-emerald-500 text-slate-950" : "bg-slate-800 text-slate-300 hover:bg-slate-700"}`}>
+                <span>{c.full_name}</span>
+                <span className="text-[10px] px-1.5 rounded-full bg-black/20">{count}</span>
+              </button>
+            );
+          })}
+          {disciplineCoaches.length > 1 && (
+            <button type="button" onClick={() => setSelectedCoachId("all")} className={`px-3 py-1.5 rounded-lg font-semibold transition ${selectedCoachId === "all" ? "bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-400 hover:bg-slate-700"}`}>
+              All Squads ({disciplineCoaches.length})
+            </button>
+          )}
         </div>
       </div>
     </>

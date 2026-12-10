@@ -37,6 +37,7 @@ export default function ProgramManagerDashboard() {
   const [medical, setMedical] = useState<any[]>([]);
 
   const [selectedDiscipline, setSelectedDiscipline] = useState<CoachingDiscipline>('sprints');
+  const [selectedCoachId, setSelectedCoachId] = useState<string>('all');
   const [showAccessControl, setShowAccessControl] = useState(false);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [dateFrom, setDateFrom] = useState('');
@@ -120,10 +121,23 @@ export default function ProgramManagerDashboard() {
     [coaches, selectedDiscipline]
   );
 
+  useEffect(() => {
+    if (disciplineCoaches.length > 0) {
+      setSelectedCoachId(disciplineCoaches[0].id);
+    } else {
+      setSelectedCoachId('all');
+    }
+  }, [selectedDiscipline, disciplineCoaches]);
+
+  const activeScopedCoaches = useMemo(
+    () => (selectedCoachId === 'all' ? disciplineCoaches : disciplineCoaches.filter((c) => c.id === selectedCoachId)),
+    [disciplineCoaches, selectedCoachId]
+  );
+
   const disciplineAthletes = useMemo(() => {
-    const cIds = new Set(disciplineCoaches.map((c) => c.id));
+    const cIds = new Set(activeScopedCoaches.map((c) => c.id));
     return athletes.filter((a) => cIds.has(a.coach_id));
-  }, [athletes, disciplineCoaches]);
+  }, [athletes, activeScopedCoaches]);
 
   const disciplineRaces = useMemo(() => {
     const aIds = new Set(disciplineAthletes.map((a) => a.id));
@@ -147,6 +161,7 @@ export default function ProgramManagerDashboard() {
       <ManagerHeaderAndFilters
         manager={manager}
         coaches={coaches}
+        athletes={athletes}
         activeAthleteCount={athletes.filter((a) => !a.is_archived).length}
         copiedInvite={copiedInvite}
         onCopyInvite={copyCoachInvite}
@@ -160,6 +175,9 @@ export default function ProgramManagerDashboard() {
         applyQuickRange={applyQuickRange}
         selectedDiscipline={selectedDiscipline}
         setSelectedDiscipline={setSelectedDiscipline}
+        disciplineCoaches={disciplineCoaches}
+        selectedCoachId={selectedCoachId}
+        setSelectedCoachId={setSelectedCoachId}
       />
 
       <main className="max-w-6xl mx-auto px-4 mt-6 space-y-6">
@@ -175,7 +193,7 @@ export default function ProgramManagerDashboard() {
         <ManagerDisciplineOverview
           managerName={manager.full_name}
           discipline={selectedDiscipline}
-          coaches={disciplineCoaches}
+          coaches={activeScopedCoaches}
           athletes={disciplineAthletes}
           races={disciplineRaces}
           wellness={disciplineWellness}
