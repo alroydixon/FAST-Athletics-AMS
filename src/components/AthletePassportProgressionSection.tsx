@@ -1,7 +1,10 @@
 'use client';
 
+import React from 'react';
+
 import { useMemo } from 'react';
 import { formatMark, isFieldDiscipline, isBetterMark } from '@/lib/disciplines';
+import AthletePassportProgressionChart from "./AthletePassportProgressionChart";
 import { calculateApePoints } from '@/lib/apeScoring';
 
 export default function AthletePassportProgressionSection({
@@ -128,6 +131,7 @@ export default function AthletePassportProgressionSection({
         </div>
       </div>
 
+      {React.createElement(AthletePassportProgressionChart, { primaryEvents, yearlyRows, discipline })}
       {yearlyRows.length > 0 && primaryEvents.length > 0 && (
         <div className="bg-slate-950 print:bg-white border border-slate-800 print:border-slate-300 rounded-xl p-4 overflow-x-auto">
           <h3 className="font-bold text-sm text-emerald-400 print:text-emerald-800 mb-2">
