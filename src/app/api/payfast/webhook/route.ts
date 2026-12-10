@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
       data[key] = value;
     });
 
-    const passphrase = process.env.PAYFAST_PASSPHRASE || 'jt7NOE43FZPn';
+    const passphrase = (process.env.PAYFAST_MERCHANT_ID || '10000100') === '10000100' ? '' : (process.env.PAYFAST_PASSPHRASE || '');
     const isValid = verifySignature(data, data.signature || '', passphrase);
 
     if (!isValid) {
