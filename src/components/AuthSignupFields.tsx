@@ -246,16 +246,61 @@ export default function AuthSignupFields({
       )}
 
       {role === 'manager' && (
-        <div>
-          <label className="block text-xs text-slate-400 mb-1">Platform License Key</label>
-          <input
-            required
-            type="password"
-            value={platformKey}
-            onChange={(e) => setPlatformKey(e.target.value)}
-            placeholder="Enter Program Manager Key"
-            className="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white"
-          />
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <button
+              type="button"
+              onClick={() => { setManagerId(''); setInviteCode(''); }}
+              className={`py-2 rounded-lg border font-semibold ${!managerId ? 'border-amber-400 bg-amber-500/15 text-amber-300' : 'border-slate-700 text-slate-400'}`}
+            >
+              Program Manager (New)
+            </button>
+            <button
+              type="button"
+              onClick={() => { if (!managerId) setManagerId(' '); setPlatformKey(''); }}
+              className={`py-2 rounded-lg border font-semibold ${managerId ? 'border-sky-400 bg-sky-500/15 text-sky-300' : 'border-slate-700 text-slate-400'}`}
+            >
+              Athlete Manager (Join)
+            </button>
+          </div>
+          {!managerId ? (
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">Platform License Key</label>
+              <input
+                required
+                type="password"
+                value={platformKey}
+                onChange={(e) => setPlatformKey(e.target.value)}
+                placeholder="Enter Program Manager Key"
+                className="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white"
+              />
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">Program Manager ID</label>
+                <input
+                  required
+                  type="text"
+                  value={managerId.trim()}
+                  onChange={(e) => setManagerId(e.target.value || ' ')}
+                  placeholder="Paste Program Manager UUID"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">Program Access Code</label>
+                <input
+                  required
+                  type="text"
+                  value={inviteCode}
+                  onChange={(e) => setInviteCode(e.target.value)}
+                  placeholder="Program Access Code (e.g. FASTPROGRAM)"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono uppercase text-white"
+                />
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

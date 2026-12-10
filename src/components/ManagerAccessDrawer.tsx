@@ -2,21 +2,34 @@
 
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { Ban, UserCheck, Trash2 } from 'lucide-react';
+import { Ban, UserCheck, Trash2, UserPlus, Check } from 'lucide-react';
 
 export default function ManagerAccessDrawer({
   managerId,
+  isPrimaryManager = true,
   initialCode,
   coaches,
+  athleteManagers = [],
   onUpdated,
 }: {
   managerId: string;
+  isPrimaryManager?: boolean;
   initialCode: string;
   coaches: any[];
+  athleteManagers?: any[];
   onUpdated: () => void;
 }) {
   const [programCode, setProgramCode] = useState(initialCode || 'FASTPROGRAM');
   const [saving, setSaving] = useState(false);
+  const [copiedAthMgr, setCopiedAthMgr] = useState(false);
+
+  function copyAthleteManagerInvite() {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://fast-athletics-ams.vercel.app';
+    const url = `${origin}/?role=manager&manager=${encodeURIComponent(managerId)}&invite=${encodeURIComponent(programCode)}`;
+    navigator.clipboard.writeText(url);
+    setCopiedAthMgr(true);
+    setTimeout(() => setCopiedAthMgr(false), 2500);
+  }
 
   async function saveProgramCode(e: React.FormEvent) {
     e.preventDefault();
@@ -45,7 +58,13 @@ export default function ManagerAccessDrawer({
       <div className="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3">
         <div>
           <h3 className="font-bold text-sm text-amber-300">Closed Program Access Control</h3>
-          <p className="text-[11px] text-slate-400">Only Head Coaches with your Program Access Code can join this closed group.</p>
+          <p className="text-[11px] text-slate-400">Head Coaches &amp; Athlete Managers with your Program Access Code can join this closed group.</p>
+          {isPrimaryManager && (
+            <button type="button" onClick={copyAthleteManagerInvite} className="mt-1.5 inline-flex items-center gap-1.5 bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 font-semibold px-2.5 py-1 rounded-lg">
+              {copiedAthMgr ? <Check className="w-3 h-3" /> : <UserPlus className="w-3 h-3" />}
+              {copiedAthMgr ? 'Athlete Manager Invite Copied' : '+ Invite Athlete Manager'}
+            </button>
+          )}
         </div>
         <form onSubmit={saveProgramCode} className="flex items-center gap-2">
           <span className="text-slate-400">Program Code:</span>
@@ -94,6 +113,32 @@ export default function ManagerAccessDrawer({
         {coaches.length === 0 && (
           <p className="py-3 text-slate-500">No coaches linked yet. Click "+ Invite Head Coach" above to send an invite link.</p>
         )}
+      </div>
+
+      <div className="pt-2 border-t border-slate-800 space-y-2">
+        <h4 className="font-bold text-xs text-sky-300">Linked Athlete Managers ({athleteManagers.length})</h4>
+        <div className="divide-y divide-slate-800">
+          {athleteManagers.map((am) => (
+            <div key={am.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="font-bold text-white">{am.full_name}</span>
+                <span className="ml-2 px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[11px]">Athlete Manager</span>
+                {am.is_suspended && <span className="ml-2 px-2 py-0.5 rounded bg-rose-950 text-rose-300 font-semibold">Suspended</span>}
+              </div>
+              {isPrimaryManager && (
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => toggleSuspendCoach(am)} className="inline-flex items-center gap-1 bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded text-slate-200">
+                    {am.is_suspended ? <><UserCheck className="w-3 h-3 text-emerald-400" /> Restore Access</> : <><Ban className="w-3 h-3 text-amber-400" /> Suspend</>}
+                  </button>
+                  <button type="button" onClick={() => removeCoachFromProgram(am)} className="inline-flex items-center gap-1 bg-slate-800 hover:bg-rose-950 px-2.5 py-1 rounded text-rose-400">
+                    <Trash2 className="w-3 h-3" /> Remove
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+          {athleteManagers.length === 0 && <p className="py-2 text-slate-500">No Athlete Managers linked yet.</p>}
+        </div>
       </div>
     </div>
   );

@@ -53,7 +53,7 @@ export default function ManagerHeaderAndFilters({
               <Shield className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-amber-400">Program Manager • {manager.full_name}</h1>
+              <h1 className="text-lg font-bold text-amber-400">{manager.program_manager_id ? 'Athlete Manager' : 'Program Manager'} • {manager.full_name}</h1>
               <p className="text-xs text-slate-400">
                 Closed Program Group • {coaches.length} Coaches • {activeAthleteCount} Active Athletes
               </p>

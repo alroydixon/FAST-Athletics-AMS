@@ -31,6 +31,7 @@ export default function ProgramManagerDashboard() {
   const router = useRouter();
   const [manager, setManager] = useState<any>(null);
   const [coaches, setCoaches] = useState<any[]>([]);
+  const [athleteManagers, setAthleteManagers] = useState<any[]>([]);
   const [athletes, setAthletes] = useState<any[]>([]);
   const [races, setRaces] = useState<any[]>([]);
   const [wellness, setWellness] = useState<any[]>([]);
@@ -54,14 +55,19 @@ export default function ProgramManagerDashboard() {
     const { data: prof } = await supabase.from('profiles').select('*').eq('id', user.id).single();
     if (!prof) return;
     if (prof.role !== 'manager') return router.push('/');
-    setManager(prof);
+    const effectiveManagerId = prof.program_manager_id || user.id;
+    let rootManager = prof;
+    if (prof.program_manager_id) {
+      const { data: parentMgr } = await supabase.from('profiles').select('*').eq('id', prof.program_manager_id).single();
+      if (parentMgr) rootManager = parentMgr;
+    }
+    setManager({ ...prof, effectiveManagerId, program_invite_code: rootManager.program_invite_code || 'FASTPROGRAM' });
 
-    const { data: coachList } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('program_manager_id', user.id)
-      .eq('role', 'coach')
-      .order('full_name', { ascending: true });
+    const [{ data: coachList }, { data: athMgrList }] = await Promise.all([
+      supabase.from('profiles').select('*').eq('program_manager_id', effectiveManagerId).eq('role', 'coach').order('full_name', { ascending: true }),
+      supabase.from('profiles').select('*').eq('program_manager_id', effectiveManagerId).eq('role', 'manager').order('full_name', { ascending: true }),
+    ]);
+    setAthleteManagers(athMgrList || []);
 
     const activeCoachList = coachList || [];
     setCoaches(activeCoachList);
@@ -108,7 +114,7 @@ export default function ProgramManagerDashboard() {
   function copyCoachInvite() {
     if (!manager) return;
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://vercel.app';
-    const url = `${origin}/?role=coach&manager=${encodeURIComponent(manager.id)}`;
+    const url = `${origin}/?role=coach&manager=${encodeURIComponent(manager.effectiveManagerId || manager.id)}`;
     navigator.clipboard.writeText(url);
     setCopiedInvite(true);
     setTimeout(() => setCopiedInvite(false), 2500);
@@ -183,9 +189,11 @@ export default function ProgramManagerDashboard() {
       <main className="max-w-6xl mx-auto px-4 mt-6 space-y-6">
         {showAccessControl && (
           <ManagerAccessDrawer
-            managerId={manager.id}
+            managerId={manager.effectiveManagerId || manager.id}
+            isPrimaryManager={!manager.program_manager_id}
             initialCode={manager.program_invite_code || 'FASTPROGRAM'}
             coaches={coaches}
+            athleteManagers={athleteManagers}
             onUpdated={loadProgramData}
           />
         )}

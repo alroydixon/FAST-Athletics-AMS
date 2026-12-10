@@ -56,7 +56,7 @@ export async function submitAuthForm({
 
   const cleanCoachId = coachId.trim();
   const cleanManagerId = managerId.trim();
-  const needsPlatformKey = role === 'manager' || (role === 'coach' && !cleanCoachId);
+  const needsPlatformKey = (role === 'manager' && !cleanManagerId) || (role === 'coach' && !cleanCoachId);
   let resolvedDiscipline: CoachingDiscipline = discipline;
 
   if (needsPlatformKey) {
@@ -89,7 +89,7 @@ export async function submitAuthForm({
     if (headCoachProf?.coaching_discipline) {
       resolvedDiscipline = headCoachProf.coaching_discipline as CoachingDiscipline;
     }
-  } else if (role === 'coach' && cleanManagerId) {
+  } else if ((role === 'coach' || role === 'manager') && cleanManagerId) {
     const { data: mgrValid, error: mgrErr } = await supabase.rpc('verify_program_invite_code', {
       p_manager_id: cleanManagerId,
       p_code: inviteCode.trim(),
@@ -115,7 +115,7 @@ export async function submitAuthForm({
     p_age: role === 'athlete' ? parseInt(age) || null : null,
     p_gender: role === 'athlete' ? gender : null,
     p_claim_athlete_id: claimAthleteId.trim() || null,
-    p_program_manager_id: role === 'coach' && !cleanCoachId ? cleanManagerId || null : null,
+    p_program_manager_id: (role === 'coach' && !cleanCoachId) || role === 'manager' ? cleanManagerId || null : null,
   });
   if (profErr) throw profErr;
 
