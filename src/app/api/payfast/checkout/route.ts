@@ -1,16 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 
+function pfEncode(val: string): string {
+  return encodeURIComponent(val.trim())
+    .replace(/!/g, '%21')
+    .replace(/'/g, '%27')
+    .replace(/\(/g, '%28')
+    .replace(/\)/g, '%29')
+    .replace(/\*/g, '%2A')
+    .replace(/%20/g, '+');
+}
+
 function signPayfastParams(data: Record<string, string>, passphrase?: string): string {
   const parts: string[] = [];
   for (const [key, val] of Object.entries(data)) {
     if (val !== undefined && val !== null && val !== '') {
-      parts.push(`${key}=${encodeURIComponent(val.trim()).replace(/%20/g, '+')}`);
+      parts.push(`${key}=${pfEncode(val)}`);
     }
   }
   let paramString = parts.join('&');
   if (passphrase && passphrase.trim() !== '') {
-    paramString += `&passphrase=${encodeURIComponent(passphrase.trim()).replace(/%20/g, '+')}`;
+    paramString += `&passphrase=${pfEncode(passphrase)}`;
   }
   return crypto.createHash('md5').update(paramString).digest('hex');
 }
@@ -25,9 +35,11 @@ export async function POST(req: NextRequest) {
     }
 
     const isSandbox = process.env.PAYFAST_SANDBOX !== 'false';
-    const merchantId = process.env.PAYFAST_MERCHANT_ID || '10000100';
-    const merchantKey = process.env.PAYFAST_MERCHANT_KEY || '46f0cd694581a';
-    const passphrase = (process.env.PAYFAST_MERCHANT_ID || '10000100') === '10000100' ? '' : (process.env.PAYFAST_PASSPHRASE || '');
+    const merchantId = (process.env.PAYFAST_MERCHANT_ID || '10000100').trim();
+    const merchantKey = (process.env.PAYFAST_MERCHANT_KEY || '46f0cd694581a').trim();
+    const passphrase = (
+      process.env.PAYFAST_PASSPHRASE || (merchantId === '10000100' ? 'jt7NOE43FZPn' : '')
+    ).trim();
 
     const origin = new URL(req.url).origin;
     const nameParts = (fullName || 'FAST Athlete').trim().split(/\s+/);
@@ -35,7 +47,6 @@ export async function POST(req: NextRequest) {
     const nameLast = nameParts.slice(1).join(' ') || 'Athlete';
     const billingDate = new Date().toISOString().slice(0, 10);
 
-    // Keys MUST stay in exact Payfast specification order for MD5 signature matching
     const payload: Record<string, string> = {
       merchant_id: merchantId,
       merchant_key: merchantKey,
@@ -47,19 +58,21 @@ export async function POST(req: NextRequest) {
       email_address: (email || 'athlete@teamfast.co.za').trim(),
       m_payment_id: `PRO-${athleteId.slice(0, 8)}-${Date.now()}`,
       amount: '79.00',
-      item_name: 'FAST Athletics AMS - Pro Independent Athlete',
-      item_description: 'Monthly Ad-Free Pro Athlete Subscription + Force Lab & Biomechanics',
+      item_name: 'FAST Athletics AMS Pro Athlete',
+      item_description: 'Monthly Ad-Free Pro Athlete Subscription and Force Lab',
       custom_str1: athleteId,
       subscription_type: '1',
       billing_date: billingDate,
       recurring_amount: '79.00',
-      frequency: '3', // 3 = Monthly
-      cycles: '0',    // 0 = Indefinite until cancelled
+      frequency: '3',
+      cycles: '0',
     };
 
     const signature = signPayfastParams(payload, passphrase);
 
-    const actionUrl = isSandbox ? "https://sandbox." + "payfast.co.za/eng/process" : "https://www." + "payfast.co.za/eng/process";
+    const actionUrl = isSandbox
+      ? 'https://sandbox.' + 'payfast.co.za/eng/process'
+      : 'https://www.' + 'payfast.co.za/eng/process';
 
     return NextResponse.json({
       actionUrl,
