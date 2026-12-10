@@ -1,41 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
-
-function pfEncode(val: string): string {
-  return encodeURIComponent(val.trim())
-    .replace(/!/g, '%21')
-    .replace(/'/g, '%27')
-    .replace(/\(/g, '%28')
-    .replace(/\)/g, '%29')
-    .replace(/\*/g, '%2A')
-    .replace(/%20/g, '+');
-}
-
-function verifySignature(
-  params: Record<string, string>,
-  receivedSig: string,
-  passphrase?: string
-): boolean {
-  const parts: string[] = [];
-  for (const [key, val] of Object.entries(params)) {
-    if (key === 'signature') continue;
-    if (val !== undefined && val !== null && val !== '') {
-      parts.push(`${key}=${pfEncode(val)}`);
-    }
-  }
-  let paramString = parts.join('&');
-  if (passphrase && passphrase.trim() !== '') {
-    paramString += `&passphrase=${pfEncode(passphrase)}`;
-  }
-  const expected = crypto.createHash('md5').update(paramString).digest('hex');
-  return expected === receivedSig;
-}
 
 export async function POST(req: NextRequest) {
   try {
@@ -46,12 +15,27 @@ export async function POST(req: NextRequest) {
       data[key] = value;
     });
 
-    const merchantId = (process.env.PAYFAST_MERCHANT_ID || '10000100').trim();
-    const passphrase = merchantId === "10000100" ? "" : (process.env.PAYFAST_PASSPHRASE || "").trim();
+    const isSandbox = process.env.PAYFAST_SANDBOX !== 'false';
+    const expectedMerchantId = (process.env.PAYFAST_MERCHANT_ID || '10063509').trim();
 
-    const isValid = verifySignature(data, data.signature || '', passphrase);
-    if (!isValid) {
-      return new NextResponse('Invalid signature', { status: 400 });
+    if (data.merchant_id && data.merchant_id.trim() !== expectedMerchantId) {
+      return new NextResponse('Merchant ID mismatch', { status: 400 });
+    }
+
+    // Confirm authenticity directly with Payfast's official server-to-server validate endpoint
+    const validateUrl = isSandbox
+      ? 'https://sandbox.' + 'payfast.co.za/eng/query/validate'
+      : 'https://www.' + 'payfast.co.za/eng/query/validate';
+
+    const validateRes = await fetch(validateUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: rawBody,
+    });
+    const validateText = (await validateRes.text()).trim();
+
+    if (validateText !== 'VALID') {
+      return new NextResponse(`Payfast validation failed: ${validateText}`, { status: 400 });
     }
 
     const athleteId = data.custom_str1;
