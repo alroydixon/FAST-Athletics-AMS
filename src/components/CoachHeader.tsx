@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { DISCIPLINE_OPTIONS } from '@/lib/disciplines';
 import SuperAdminKeysModal from './SuperAdminKeysModal';
+import CoachAssistantStaffModal from './CoachAssistantStaffModal';
 import {
   UserPlus,
   Check,
@@ -31,6 +32,7 @@ export default function CoachHeader({
 }) {
   const [copiedRole, setCopiedRole] = useState<'athlete' | 'coach' | null>(null);
   const [showSuperAdmin, setShowSuperAdmin] = useState(false);
+  const [showAssistants, setShowAssistants] = useState(false);
 
   const disciplineMeta =
     DISCIPLINE_OPTIONS.find((d) => d.id === coach.coaching_discipline) || DISCIPLINE_OPTIONS.at(0)!;
@@ -145,6 +147,10 @@ export default function CoachHeader({
           </div>
         </div>
       </header>
+
+      {showAssistants && !isAssistant && (
+        <CoachAssistantStaffModal headCoachId={effectiveCoachId} onClose={() => setShowAssistants(false)} />
+      )}
 
       {showSuperAdmin && (
         <SuperAdminKeysModal onClose={() => setShowSuperAdmin(false)} />
