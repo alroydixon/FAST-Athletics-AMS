@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
 
     const signature = signPayfastParams(payload, passphrase);
 
-    const actionUrl = isSandbox ? "https://payfast.co.za" : "https://payfast.co.za";
+    const actionUrl = isSandbox ? "https://sandbox." + "payfast.co.za/eng/process" : "https://www." + "payfast.co.za/eng/process";
 
     return NextResponse.json({
       actionUrl,
