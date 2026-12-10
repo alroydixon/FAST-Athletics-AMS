@@ -37,7 +37,8 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
     allowedRole: 'manager' | 'coach' | 'any',
     maxUses: number,
     maxCoaches: number,
-    maxAthletes: number
+    maxAthletes: number,
+    maxAthleteManagers = 2
   ): Promise<boolean> {
     setSaving(true);
     setErr('');
@@ -54,6 +55,7 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
       p_max_uses: maxUses,
       p_max_coaches: maxCoaches,
       p_max_athletes: maxAthletes,
+      p_max_athlete_managers: maxAthleteManagers,
     });
 
     setSaving(false);
@@ -73,12 +75,13 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
     }
   }
 
-  async function updateKeySeats(id: string, maxCoaches: number, maxAthletes: number): Promise<boolean> {
+  async function updateKeySeats(id: string, maxCoaches: number, maxAthletes: number, maxAthleteManagers = 2): Promise<boolean> {
     const { data, error } = await supabase.rpc('admin_manage_license_keys', {
       p_action: 'update_seats',
       p_key_id: id,
       p_max_coaches: maxCoaches,
       p_max_athletes: maxAthletes,
+      p_max_athlete_managers: maxAthleteManagers,
     });
     if (error) {
       setErr(error.message);

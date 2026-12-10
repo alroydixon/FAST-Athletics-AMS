@@ -16,7 +16,8 @@ export default function SuperAdminCreateKeyForm({
     allowedRole: 'manager' | 'coach' | 'any',
     maxUses: number,
     maxCoaches: number,
-    maxAthletes: number
+    maxAthletes: number,
+    maxAthleteManagers?: number
   ) => Promise<boolean>;
 }) {
   const [clientName, setClientName] = useState('');
@@ -24,12 +25,13 @@ export default function SuperAdminCreateKeyForm({
   const [allowedRole, setAllowedRole] = useState<'manager' | 'coach' | 'any'>('manager');
   const [maxUses, setMaxUses] = useState(1);
   const [maxCoaches, setMaxCoaches] = useState(5);
+  const [maxAthleteManagers, setMaxAthleteManagers] = useState(2);
   const [maxAthletes, setMaxAthletes] = useState(30);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!clientName.trim()) return;
-    const ok = await onCreateKey(clientName, customCode, allowedRole, maxUses, maxCoaches, maxAthletes);
+    const ok = await onCreateKey(clientName, customCode, allowedRole, maxUses, maxCoaches, maxAthletes, maxAthleteManagers);
     if (ok) {
       setClientName('');
       setCustomCode('');
@@ -79,10 +81,16 @@ export default function SuperAdminCreateKeyForm({
           </label>
 
           {allowedRole !== 'coach' && (
-            <label className="text-sky-300 flex items-center gap-1 font-semibold">
-              Coach Seats:
-              <input type="number" min={1} max={100} value={maxCoaches} onChange={(e) => setMaxCoaches(Number(e.target.value))} className="w-14 bg-slate-800 border border-sky-500/40 rounded px-1.5 py-1 text-white" />
-            </label>
+            <>
+              <label className="text-sky-300 flex items-center gap-1 font-semibold">
+                Coach Seats:
+                <input type="number" min={1} max={100} value={maxCoaches} onChange={(e) => setMaxCoaches(Number(e.target.value))} className="w-14 bg-slate-800 border border-sky-500/40 rounded px-1.5 py-1 text-white" />
+              </label>
+              <label className="text-purple-300 flex items-center gap-1 font-semibold">
+                Ath. Mgr Seats:
+                <input type="number" min={0} max={25} value={maxAthleteManagers} onChange={(e) => setMaxAthleteManagers(Number(e.target.value))} className="w-14 bg-slate-800 border border-purple-500/40 rounded px-1.5 py-1 text-white" />
+              </label>
+            </>
           )}
 
           <label className="text-emerald-300 flex items-center gap-1 font-semibold">

@@ -97,6 +97,14 @@ export async function submitAuthForm({
     if (mgrErr || !mgrValid) {
       throw new Error('Invalid Program Access Code. Ask your Program Manager.');
     }
+    if (role === 'manager') {
+      const { data: seatOk } = await supabase.rpc('check_athlete_manager_seat_available', {
+        p_manager_id: cleanManagerId,
+      });
+      if (seatOk === false) {
+        throw new Error('Athlete Manager seat limit reached for this program. Ask your Program Manager or Super Admin to increase Athlete Manager seats.');
+      }
+    }
   }
 
   const { data, error } = await supabase.auth.signUp({ email, password });

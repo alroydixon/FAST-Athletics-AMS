@@ -22,25 +22,28 @@ export default function SuperAdminKeysTab({
     allowedRole: 'manager' | 'coach' | 'any',
     maxUses: number,
     maxCoaches: number,
-    maxAthletes: number
+    maxAthletes: number,
+    maxAthleteManagers?: number
   ) => Promise<boolean>;
   onToggleKey: (id: string) => void;
-  onUpdateKeySeats: (id: string, maxCoaches: number, maxAthletes: number) => Promise<boolean>;
+  onUpdateKeySeats: (id: string, maxCoaches: number, maxAthletes: number, maxAthleteManagers?: number) => Promise<boolean>;
   onDeleteKey: (id: string) => void;
 }) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editCoaches, setEditCoaches] = useState(5);
+  const [editAthMgrs, setEditAthMgrs] = useState(2);
   const [editAthletes, setEditAthletes] = useState(30);
 
   function startEdit(k: any) {
     setEditingId(k.id);
     setEditCoaches(k.max_coaches ?? 5);
+    setEditAthMgrs(k.max_athlete_managers ?? 2);
     setEditAthletes(k.max_athletes ?? 30);
   }
 
   async function saveEdit(id: string) {
-    const ok = await onUpdateKeySeats(id, editCoaches, editAthletes);
+    const ok = await onUpdateKeySeats(id, editCoaches, editAthletes, editAthMgrs);
     if (ok) setEditingId(null);
   }
 
@@ -84,7 +87,10 @@ export default function SuperAdminKeysTab({
                 <div className="text-[11px] text-slate-400 mt-0.5 flex flex-wrap gap-2">
                   <span className="capitalize">Role: {k.allowed_role}</span>
                   {k.allowed_role !== 'coach' && (
-                    <span className="text-sky-300 font-semibold">• Max Coaches: {k.max_coaches ?? 5}</span>
+                    <>
+                      <span className="text-sky-300 font-semibold">• Max Coaches: {k.max_coaches ?? 5}</span>
+                      <span className="text-purple-300 font-semibold">• Max Ath. Mgrs: {k.max_athlete_managers ?? 2}</span>
+                    </>
                   )}
                   <span className="text-emerald-300 font-semibold">• Max Athletes: {k.max_athletes ?? 30}</span>
                 </div>
