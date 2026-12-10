@@ -1,9 +1,13 @@
 'use client';
 
+import { useState, useMemo } from 'react';
+
 import { resolveApeAgeBand } from '@/lib/apeScoring';
 import { calculatePower, getReadinessStatus } from '@/lib/biomechanics';
 import AthletePassportRecordsTable from './AthletePassportRecordsTable';
-import { Printer, X, ShieldCheck, Award } from 'lucide-react';
+import AthletePassportProgressionSection from './AthletePassportProgressionSection';
+import AthletePassportChronologicalLog from './AthletePassportChronologicalLog';
+import { Printer, X, ShieldCheck, Award, Calendar } from 'lucide-react';
 
 export default function AthletePassportModal({
   athlete,
@@ -26,25 +30,50 @@ export default function AthletePassportModal({
   medical?: any[];
   onClose: () => void;
 }) {
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+
+  function applyPreset(mode: 'all' | 'year' | '12m' | '90d') {
+    if (mode === 'all') { setDateFrom(''); setDateTo(''); return; }
+    const now = new Date();
+    const endStr = now.toISOString().slice(0, 10);
+    if (mode === 'year') { setDateFrom(`${now.getFullYear()}-01-01`); setDateTo(endStr); return; }
+    const start = new Date(now);
+    start.setDate(now.getDate() - (mode === '12m' ? 365 : 90));
+    setDateFrom(start.toISOString().slice(0, 10));
+    setDateTo(endStr);
+  }
+
+  const inRange = (d?: string) => {
+    const v = (d || '').slice(0, 10);
+    return !v || ((!dateFrom || v >= dateFrom) && (!dateTo || v <= dateTo));
+  };
+
+  const filteredRaces = useMemo(() => races.filter((r) => inRange(r.race_date)), [races, dateFrom, dateTo]);
+  const filteredTests = useMemo(() => tests.filter((t) => inRange(t.test_date)), [tests, dateFrom, dateTo]);
+  const filteredSessions = useMemo(() => sessions.filter((x) => inRange(x.session_date)), [sessions, dateFrom, dateTo]);
+  const filteredWellness = useMemo(() => wellness.filter((w) => inRange(w.log_date)), [wellness, dateFrom, dateTo]);
+  const filteredMedical = useMemo(() => medical.filter((m) => inRange(m.incident_date)), [medical, dateFrom, dateTo]);
+
   const ageBand = resolveApeAgeBand(athlete.age, athlete.grade);
-  const latestTest = tests.at(-1);
+  const latestTest = filteredTests.at(-1);
   const power = latestTest
     ? calculatePower(Number(latestTest.body_weight_kg), latestTest.pushups_1min_reps || 0, latestTest.situps_1min_reps || 0, latestTest.squat_jumps_1min_reps || 0)
     : null;
 
-  const recentWellness = wellness.slice(0, 14);
+  const recentWellness = filteredWellness.slice(0, 14);
   const avgReadiness =
     recentWellness.length > 0
       ? +(recentWellness.reduce((sum, w) => sum + Number(w.composite_score || 0), 0) / recentWellness.length).toFixed(1)
       : null;
   const readinessInfo = getReadinessStatus(avgReadiness ? Math.round(avgReadiness) : undefined);
 
-  const totalVolume = sessions.reduce(
+  const totalVolume = filteredSessions.reduce(
     (sum, s) => sum + (s.training_runs || []).reduce((acc: number, r: any) => acc + Number(r.distance_m), 0),
     0
   );
 
-  const activeInjuries = medical.filter((m) => !m.is_cleared);
+  const activeInjuries = filteredMedical.filter((m) => !m.is_cleared);
   const generatedDate = new Date().toLocaleDateString("en-ZA", { day: "2-digit", month: "short", year: "numeric" });
 
   return (
@@ -117,16 +146,38 @@ export default function AthletePassportModal({
           <div className="bg-slate-950 print:bg-slate-50 border border-slate-800 print:border-slate-300 rounded-xl p-3">
             <span className="text-[11px] text-slate-400 print:text-slate-600 block">Logged Volume</span>
             <strong className="text-base text-amber-300 print:text-amber-700 font-mono">{totalVolume}m</strong>
-            <span className="text-[10px] text-slate-400 block">{sessions.length} sessions</span>
+            <span className="text-[10px] text-slate-400 block">{filteredSessions.length} sessions</span>
           </div>
           <div className="bg-slate-950 print:bg-slate-50 border border-slate-800 print:border-slate-300 rounded-xl p-3">
             <span className="text-[11px] text-slate-400 print:text-slate-600 block">Competition Marks</span>
-            <strong className="text-base text-sky-400 print:text-sky-700 font-mono">{races.length}</strong>
+            <strong className="text-base text-sky-400 print:text-sky-700 font-mono">{filteredRaces.length}</strong>
             <span className="text-[10px] text-slate-400 block">All-time entries</span>
           </div>
         </div>
 
-        <AthletePassportRecordsTable athlete={athlete} discipline={discipline} ageBand={ageBand} races={races} />
+        {/* Selection Window Controls */}
+        <div className="no-print bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Calendar className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="text-slate-400 font-semibold mr-1">Selection Window:</span>
+            <button type="button" onClick={() => applyPreset('all')} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 font-semibold">All-Time</button>
+            <button type="button" onClick={() => applyPreset('year')} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">Current Season</button>
+            <button type="button" onClick={() => applyPreset('12m')} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">Last 12m</button>
+            <button type="button" onClick={() => applyPreset('90d')} className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">Last 90d</button>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-slate-400">From:</span>
+            <input type="date" value={dateFrom} onChange={(ev) => setDateFrom(ev.target.value)} className="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-white" />
+            <span className="text-slate-400">To:</span>
+            <input type="date" value={dateTo} onChange={(ev) => setDateTo(ev.target.value)} className="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-white" />
+          </div>
+        </div>
+
+        <AthletePassportProgressionSection athlete={athlete} discipline={discipline} races={filteredRaces} />
+
+        <AthletePassportChronologicalLog athlete={athlete} discipline={discipline} races={filteredRaces} tests={filteredTests} wellness={filteredWellness} medical={filteredMedical} />
+
+        <AthletePassportRecordsTable athlete={athlete} discipline={discipline} ageBand={ageBand} races={filteredRaces} />
 
         <div className="hidden print:flex items-center justify-between pt-4 mt-4 border-t border-slate-300 text-[10px] text-slate-600">
           <span>Verified via FAST Athletics AMS • 2024–2027 ASA / SASA APE &amp; World Athletics Scoring</span>
