@@ -44,7 +44,7 @@ export default function IndependentProUpgradeModal({
         }),
       });
       const data = await res.json();
-      if (!res.ok || !data.actionUrl || !data.fields) {
+      if (!res.ok || !data.actionUrl || !data.orderedFields) {
         throw new Error(data.error || 'Could not initialize Payfast checkout.');
       }
 
@@ -52,7 +52,7 @@ export default function IndependentProUpgradeModal({
       const form = document.createElement('form');
       form.method = 'POST';
       form.action = data.actionUrl;
-      Object.entries(data.fields).forEach(([k, v]) => {
+      (data.orderedFields as [string, string][]).forEach(([k, v]) => {
         const input = document.createElement('input');
         input.type = 'hidden';
         input.name = k;

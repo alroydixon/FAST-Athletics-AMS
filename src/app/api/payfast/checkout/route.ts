@@ -66,14 +66,13 @@ export async function POST(req: NextRequest) {
 
     const signature = crypto.createHash('md5').update(paramString).digest('hex');
 
-    const fields: Record<string, string> = Object.fromEntries(entries);
-    fields.signature = signature;
+    const orderedFields: [string, string][] = [...entries, ['signature', signature]];
 
     const actionUrl = isSandbox
       ? 'https://sandbox.' + 'payfast.co.za/eng/process'
       : 'https://www.' + 'payfast.co.za/eng/process';
 
-    return NextResponse.json({ actionUrl, fields });
+    return NextResponse.json({ actionUrl, orderedFields });
   } catch (err: any) {
     return NextResponse.json({ error: err?.message || 'Payfast checkout error' }, { status: 500 });
   }
