@@ -170,7 +170,7 @@ export default function AthleteDashboard() {
               tests={tests}
               onSaved={loadData}
             />
-            <AthleteTestsCard athleteId={profile.id} tests={filteredTests} onSaved={loadData} isProLocked={!profile.coach_id && !profile.is_pro} athleteId={profile.id} athleteName={profile.full_name} athleteEmail={profile.email} />
+            <AthleteTestsCard athleteId={profile.id} tests={filteredTests} onSaved={loadData} isProLocked={!profile.coach_id && !profile.is_pro} athleteName={profile.full_name} />
           </div>
         ))}
         {tab === 'sc' && <AthleteScTab profile={profile} tests={tests} />}
