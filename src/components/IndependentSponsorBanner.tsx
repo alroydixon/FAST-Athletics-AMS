@@ -8,13 +8,17 @@ import { ExternalLink, Sparkles, Crown } from 'lucide-react';
 export default function IndependentSponsorBanner({
   isIndependent,
   isPro = false,
+  athleteId = '',
   athleteName = '',
+  athleteEmail = '',
   trialDaysRemaining = 14,
   trialExpired = false,
 }: {
   isIndependent: boolean;
   isPro?: boolean;
+  athleteId?: string;
   athleteName?: string;
+  athleteEmail?: string;
   trialDaysRemaining?: number;
   trialExpired?: boolean;
 }) {
@@ -136,7 +140,9 @@ export default function IndependentSponsorBanner({
 
       {showProModal && (
         <IndependentProUpgradeModal
+          athleteId={athleteId}
           athleteName={athleteName}
+          athleteEmail={athleteEmail}
           onClose={() => setShowProModal(false)}
         />
       )}

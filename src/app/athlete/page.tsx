@@ -135,7 +135,7 @@ export default function AthleteDashboard() {
       />
 
       <main className="max-w-5xl mx-auto px-4 mt-6 space-y-6">
-        <IndependentSponsorBanner isIndependent={!profile.coach_id} isPro={Boolean(profile.is_pro)} athleteName={profile.full_name} trialDaysRemaining={trial.daysRemaining} trialExpired={trial.isTrialExpired} />
+        <IndependentSponsorBanner isIndependent={!profile.coach_id} isPro={Boolean(profile.is_pro)} athleteId={profile.id} athleteName={profile.full_name} athleteEmail={profile.email} trialDaysRemaining={trial.daysRemaining} trialExpired={trial.isTrialExpired} />
 
         <AthleteRehabBanner activeCases={activeMedical} />
 <AthleteWellnessReminderBanner wellnessLogs={wellness} onLogClick={() => setTab('wellness')} />
@@ -151,7 +151,7 @@ export default function AthleteDashboard() {
           setTab={setTab} hasCoach={Boolean(profile.coach_id)} isPro={Boolean(profile.is_pro)} trialExpired={trial.isTrialExpired}
         />
 
-        {tab === 'races' && (trial.isTrialExpired ? <IndependentTrialLockCard featureName="Performance & APE Scoring" athleteName={profile.full_name} onGoToWellness={() => setTab('wellness')} /> : (
+        {tab === 'races' && (trial.isTrialExpired ? <IndependentTrialLockCard featureName="Performance & APE Scoring" athleteId={profile.id} athleteName={profile.full_name} athleteEmail={profile.email} onGoToWellness={() => setTab('wellness')} /> : (
           <AthleteRacesTab
             athleteId={profile.id}
             discipline={profile.coaching_discipline}
@@ -160,7 +160,7 @@ export default function AthleteDashboard() {
             onSaved={loadData}
           />
         ))}
-        {tab === 'training' && (trial.isTrialExpired ? <IndependentTrialLockCard featureName="Training Sessions & Fitness Tests" athleteName={profile.full_name} onGoToWellness={() => setTab('wellness')} /> : (
+        {tab === 'training' && (trial.isTrialExpired ? <IndependentTrialLockCard featureName="Training Sessions & Fitness Tests" athleteId={profile.id} athleteName={profile.full_name} athleteEmail={profile.email} onGoToWellness={() => setTab('wellness')} /> : (
           <div className="space-y-6">
             <AthleteTrainingTab
               athleteId={profile.id}
@@ -170,7 +170,7 @@ export default function AthleteDashboard() {
               tests={tests}
               onSaved={loadData}
             />
-            <AthleteTestsCard athleteId={profile.id} tests={filteredTests} onSaved={loadData} isProLocked={!profile.coach_id && !profile.is_pro} athleteName={profile.full_name} />
+            <AthleteTestsCard athleteId={profile.id} tests={filteredTests} onSaved={loadData} isProLocked={!profile.coach_id && !profile.is_pro} athleteId={profile.id} athleteName={profile.full_name} athleteEmail={profile.email} />
           </div>
         ))}
         {tab === 'sc' && <AthleteScTab profile={profile} tests={tests} />}
@@ -178,12 +178,12 @@ export default function AthleteDashboard() {
           profile.is_pro ? (
             <CoachForcePredictorTab athletes={[profile]} races={races} tests={tests} discipline={profile.coaching_discipline} />
           ) : (
-            <ProBiomechanicsLockCard athleteName={profile.full_name} testCount={tests.length} />
+            <ProBiomechanicsLockCard athleteId={profile.id} athleteName={profile.full_name} athleteEmail={profile.email} testCount={tests.length} />
           )
         )}
 
         {tab === 'wellness' && <AthleteWellnessTab athleteId={profile.id} logs={filteredWellness} onSaved={loadData} />}
-       {tab === 'meetday' && (trial.isTrialExpired ? <IndependentTrialLockCard featureName="Meet Day & Competition Countdown" athleteName={profile.full_name} onGoToWellness={() => setTab('wellness')} /> : (
+       {tab === 'meetday' && (trial.isTrialExpired ? <IndependentTrialLockCard featureName="Meet Day & Competition Countdown" athleteId={profile.id} athleteName={profile.full_name} athleteEmail={profile.email} onGoToWellness={() => setTab('wellness')} /> : (
   <div className="space-y-6">
     <AthleteUpcomingMeetsCard athleteId={profile.id} coachId={profile.coach_id} />
     <AthleteMeetDayTab

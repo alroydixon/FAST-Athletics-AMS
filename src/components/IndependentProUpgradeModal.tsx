@@ -1,15 +1,71 @@
 'use client';
 
-import { Crown, Check, X } from 'lucide-react';
+import { useState } from 'react';
+import { Crown, Check, X, CreditCard, Mail } from 'lucide-react';
 
 export default function IndependentProUpgradeModal({
+  athleteId,
   athleteName,
+  athleteEmail,
   onClose,
 }: {
+  athleteId?: string;
   athleteName?: string;
+  athleteEmail?: string;
   onClose: () => void;
 }) {
-  const mailtoUrl = "mailto:info@teamfast.co.za?subject=" + encodeURIComponent("Pro Independent Athlete Upgrade Request") + "&body=" + encodeURIComponent("Hi Team FAST,\n\nI would like to upgrade my independent athlete account (" + (athleteName || "Athlete") + ") to Pro Athlete (Ad-Free + Force Lab & Biomechanics).\n\nPlease send payment / activation details.\n\nThanks!");
+  const [loading, setLoading] = useState(false);
+  const [errMsg, setErrMsg] = useState('');
+
+  const mailtoUrl =
+    'mailto:info@teamfast.co.za?subject=' +
+    encodeURIComponent('Pro Independent Athlete Upgrade Request') +
+    '&body=' +
+    encodeURIComponent(
+      `Hi Team FAST,\n\nI would like assistance upgrading my independent athlete account (${athleteName || 'Athlete'}) to Pro Athlete (R79/mo).\n\nThanks!`
+    );
+
+  async function startPayfastCheckout() {
+    if (!athleteId) {
+      setErrMsg('Could not detect athlete profile ID. Please refresh and try again.');
+      return;
+    }
+    setLoading(true);
+    setErrMsg('');
+
+    try {
+      const res = await fetch('/api/payfast/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          athleteId,
+          fullName: athleteName,
+          email: athleteEmail,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.actionUrl || !data.fields) {
+        throw new Error(data.error || 'Could not initialize Payfast checkout.');
+      }
+
+      // Build and auto-submit signed Payfast subscription form
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = data.actionUrl;
+      Object.entries(data.fields).forEach(([k, v]) => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = k;
+        input.value = String(v);
+        form.appendChild(input);
+      });
+      document.body.appendChild(form);
+      form.submit();
+    } catch (err: any) {
+      setErrMsg(err?.message || 'Payment error');
+      setLoading(false);
+    }
+  }
 
   return (
     <div onClick={onClose} className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
@@ -49,14 +105,25 @@ export default function IndependentProUpgradeModal({
           </li>
         </ul>
 
-        <a
-          href={mailtoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block w-full text-center py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition"
+        {errMsg && (
+          <p className="text-rose-400 bg-rose-950/50 border border-rose-800 p-2 rounded-lg">{errMsg}</p>
+        )}
+
+        <button
+          type="button"
+          disabled={loading}
+          onClick={startPayfastCheckout}
+          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition"
         >
-          Request Pro Activation via Email
-        </a>
+          <CreditCard className="w-4 h-4" />
+          {loading ? 'Connecting to Payfast...' : 'Subscribe Now via Payfast (R79/mo)'}
+        </button>
+
+        <div className="text-center pt-1">
+          <a href={mailtoUrl} className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-200">
+            <Mail className="w-3 h-3" /> Need EFT / manual invoice? Email info@teamfast.co.za
+          </a>
+        </div>
       </div>
     </div>
   );

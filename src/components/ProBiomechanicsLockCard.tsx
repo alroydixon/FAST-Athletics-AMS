@@ -5,10 +5,14 @@ import IndependentProUpgradeModal from './IndependentProUpgradeModal';
 import { Lock, Crown, Activity } from 'lucide-react';
 
 export default function ProBiomechanicsLockCard({
+  athleteId,
   athleteName,
+  athleteEmail,
   testCount,
 }: {
+  athleteId?: string;
   athleteName?: string;
+  athleteEmail?: string;
   testCount: number;
 }) {
   const [showModal, setShowModal] = useState(false);
@@ -48,7 +52,9 @@ export default function ProBiomechanicsLockCard({
 
       {showModal && (
         <IndependentProUpgradeModal
+          athleteId={athleteId}
           athleteName={athleteName}
+          athleteEmail={athleteEmail}
           onClose={() => setShowModal(false)}
         />
       )}

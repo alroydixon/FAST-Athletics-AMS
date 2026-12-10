@@ -7,11 +7,15 @@ import { Lock, Crown, HeartPulse } from 'lucide-react';
 
 export default function IndependentTrialLockCard({
   featureName,
+  athleteId,
   athleteName,
+  athleteEmail,
   onGoToWellness,
 }: {
   featureName: string;
+  athleteId?: string;
   athleteName?: string;
+  athleteEmail?: string;
   onGoToWellness: () => void;
 }) {
   const [showModal, setShowModal] = useState(false);
@@ -55,7 +59,9 @@ export default function IndependentTrialLockCard({
 
       {showModal && (
         <IndependentProUpgradeModal
+          athleteId={athleteId}
           athleteName={athleteName}
+          athleteEmail={athleteEmail}
           onClose={() => setShowModal(false)}
         />
       )}
