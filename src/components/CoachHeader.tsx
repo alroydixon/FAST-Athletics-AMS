@@ -123,7 +123,14 @@ export default function CoachHeader({
 
             <button
               type="button"
-              onClick={onDigestClick}
+              onClick={() => setShowAssistants(true)}
+              className="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold px-3 py-1.5 rounded-lg"
+            >
+              Assistants
+            </button>
+          <button
+            type="button"
+            onClick={onDigestClick}
               className="flex items-center gap-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-3 py-1.5 rounded-lg"
             >
               <Mail className="w-3.5 h-3.5" /> Weekly Report
