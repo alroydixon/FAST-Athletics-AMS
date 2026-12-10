@@ -55,6 +55,12 @@ export default function PublicSoloAndDemoSection() {
           <Mail className="w-4 h-4" /> Request a 15-Min Live Demo
         </a>
       </div>
+      <footer className="pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+        <span>© 2026 First At Sports Training cc trading as FAST Athletics AMS • Cape Town, South Africa</span>
+        <Link href="/paia" className="text-emerald-400 hover:text-emerald-300 font-semibold underline">
+          PAIA Section 51 &amp; POPIA Manual
+        </Link>
+      </footer>
     </>
   );
 }

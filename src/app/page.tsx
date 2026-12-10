@@ -235,6 +235,11 @@ function AuthForm() {
           >
             Explore Platform Features &amp; School Packages <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
+          <div className="pt-2">
+            <Link href="/paia" className="text-[11px] text-slate-400 hover:text-slate-200 underline">
+              PAIA Section 51 Manual &amp; POPIA Notice (First At Sports Training cc)
+            </Link>
+          </div>
         </div>
       </div>
     </div>
