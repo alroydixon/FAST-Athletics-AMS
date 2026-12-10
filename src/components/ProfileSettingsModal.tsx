@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import CoachProgramLinkBox from './CoachProgramLinkBox';
 import AthleteProfileFieldsSection from './AthleteProfileFieldsSection';
+import AthleteProSubscriptionBadge from './AthleteProSubscriptionBadge';
 import { X, Camera } from 'lucide-react';
 
 export default function ProfileSettingsModal({
@@ -125,6 +126,10 @@ export default function ProfileSettingsModal({
             <label className="block text-slate-400 mb-1">Phone / WhatsApp Number</label>
             <input type="text" placeholder="e.g. +27 82 000 0000" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" />
           </div>
+
+          {profile.role === 'athlete' && !isCoachEditingAthlete && (
+            <AthleteProSubscriptionBadge profile={profile} onCancelled={(updated) => { onUpdated(updated); onClose(); }} />
+          )}
 
           {profile.role === 'athlete' && (
             <AthleteProfileFieldsSection
