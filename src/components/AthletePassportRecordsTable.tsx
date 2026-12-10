@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { calculateApePoints } from '@/lib/apeScoring';
-import { formatMark, isBetterMark } from '@/lib/disciplines';
+import { formatMark, isBetterMark, isFieldDiscipline } from '@/lib/disciplines';
 
 export default function AthletePassportRecordsTable({
   athlete,
@@ -21,12 +21,13 @@ export default function AthletePassportRecordsTable({
     const map = new Map<string, { pb: any; sb: any }>();
 
     races.forEach((r) => {
+      const evDisc = isFieldDiscipline(r.event) ? 'jumps' : discipline;
       const cur = map.get(r.event) || { pb: null, sb: null };
-      if (!cur.pb || isBetterMark(Number(r.time_seconds), Number(cur.pb.time_seconds), discipline)) {
+      if (!cur.pb || isBetterMark(Number(r.time_seconds), Number(cur.pb.time_seconds), evDisc)) {
         cur.pb = r;
       }
       if ((r.race_date || '').startsWith(currentYear)) {
-        if (!cur.sb || isBetterMark(Number(r.time_seconds), Number(cur.sb.time_seconds), discipline)) {
+        if (!cur.sb || isBetterMark(Number(r.time_seconds), Number(cur.sb.time_seconds), evDisc)) {
           cur.sb = r;
         }
       }

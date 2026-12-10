@@ -45,14 +45,15 @@ export default function AthletePassportModal({
   );
 
   const activeInjuries = medical.filter((m) => !m.is_cleared);
+  const generatedDate = new Date().toLocaleDateString("en-ZA", { day: "2-digit", month: "short", year: "numeric" });
 
   return (
-    <div onClick={onClose} className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 overflow-y-auto">
+    <div onClick={onClose} className="fixed inset-0 z-50 bg-black/85 print:bg-white print:static print:p-0 flex items-center justify-center p-4 overflow-y-auto">
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-slate-900 print:bg-white text-white print:text-slate-950 border border-slate-700 print:border-slate-300 rounded-2xl max-w-3xl w-full p-6 space-y-5 text-xs shadow-2xl my-auto"
+        className="passport-print-root bg-slate-900 print:bg-white text-white print:text-slate-950 border border-slate-700 print:border-none rounded-2xl print:rounded-none max-w-3xl w-full p-6 print:p-0 space-y-5 text-xs shadow-2xl my-auto"
       >
-        <div className="flex justify-between items-center border-b border-slate-800 pb-3 print:hidden">
+        <div className="no-print flex justify-between items-center border-b border-slate-800 pb-3">
           <span className="font-bold text-sm text-emerald-400 flex items-center gap-1.5">
             <Award className="w-4 h-4 text-amber-400" /> Official Athlete Performance Passport
           </span>
@@ -66,7 +67,18 @@ export default function AthletePassportModal({
           </div>
         </div>
 
-        <div className="bg-slate-950 print:bg-slate-100 border border-slate-800 print:border-slate-300 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="hidden print:flex items-center justify-between border-b-2 border-emerald-700 pb-3 mb-2">
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-700 block">FAST Athletics AMS • Official Verification Record</span>
+            <strong className="text-base font-extrabold text-slate-950">{clubName}</strong>
+          </div>
+          <div className="text-right text-[10px] text-slate-600">
+            <div>Generated: <strong className="text-slate-900">{generatedDate}</strong></div>
+            <div>Passport Ref: <strong className="font-mono text-slate-900">{athlete.id.slice(0, 8).toUpperCase()}</strong></div>
+          </div>
+        </div>
+
+        <div className="bg-slate-950 print:bg-slate-50 border border-slate-800 print:border-slate-300 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 rounded-2xl bg-slate-800 border-2 border-emerald-500 overflow-hidden flex items-center justify-center font-bold text-xl text-emerald-400 shrink-0">
               {athlete.avatar_url ? <img src={athlete.avatar_url} alt="" className="w-full h-full object-cover" /> : (athlete.full_name || 'AT').slice(0, 2).toUpperCase()}
@@ -115,6 +127,11 @@ export default function AthletePassportModal({
         </div>
 
         <AthletePassportRecordsTable athlete={athlete} discipline={discipline} ageBand={ageBand} races={races} />
+
+        <div className="hidden print:flex items-center justify-between pt-4 mt-4 border-t border-slate-300 text-[10px] text-slate-600">
+          <span>Verified via FAST Athletics AMS • 2024–2027 ASA / SASA APE &amp; World Athletics Scoring</span>
+          <span>Coach / Director Signature: ___________________________</span>
+        </div>
       </div>
     </div>
   );
