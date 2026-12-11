@@ -16,13 +16,14 @@ export default function IndependentProUpgradeModal({
 }) {
   const [loading, setLoading] = useState(false);
   const [errMsg, setErrMsg] = useState('');
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
 
   const mailtoUrl =
     'mailto:info@teamfast.co.za?subject=' +
     encodeURIComponent('Pro Independent Athlete Upgrade Request') +
     '&body=' +
     encodeURIComponent(
-      `Hi Team FAST,\n\nI would like assistance upgrading my independent athlete account (${athleteName || 'Athlete'}) to Pro Athlete (R79/mo).\n\nThanks!`
+      `Hi Team FAST,\n\nI would like assistance upgrading my independent athlete account (${athleteName || 'Athlete'}) to Pro Athlete (R149/mo).\n\nThanks!`
     );
 
   async function startPayfastCheckout() {
@@ -41,6 +42,8 @@ export default function IndependentProUpgradeModal({
           athleteId,
           fullName: athleteName,
           email: athleteEmail,
+          planTier: 'athlete_pro',
+          billingCycle,
         }),
       });
       const data = await res.json();
@@ -79,13 +82,30 @@ export default function IndependentProUpgradeModal({
           </button>
         </div>
 
+        <div className="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+          <button
+            type="button"
+            onClick={() => setBillingCycle('monthly')}
+            className={`py-1.5 rounded-lg font-bold transition ${billingCycle === 'monthly' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}
+          >
+            Monthly (R149/mo)
+          </button>
+          <button
+            type="button"
+            onClick={() => setBillingCycle('annual')}
+            className={`py-1.5 rounded-lg font-bold transition ${billingCycle === 'annual' ? 'bg-amber-400 text-slate-950' : 'text-slate-400 hover:text-white'}`}
+          >
+            Annual (R1,490/yr • 2 Mo Free)
+          </button>
+        </div>
+
         <div className="bg-emerald-950/30 border border-emerald-700/50 rounded-xl p-3.5 flex items-baseline justify-between">
           <div>
             <strong className="text-sm text-emerald-300 block">Pro Athlete Membership</strong>
             <span className="text-[11px] text-slate-400">Cancel anytime • Instant activation</span>
           </div>
           <div className="text-right">
-            <strong className="text-xl font-extrabold text-white">R79</strong>
+            <strong className="text-xl font-extrabold text-white">{billingCycle === 'annual' ? 'R1,490' : 'R149'}</strong>
             <span className="text-slate-400"> / month</span>
           </div>
         </div>
@@ -116,7 +136,7 @@ export default function IndependentProUpgradeModal({
           className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition"
         >
           <CreditCard className="w-4 h-4" />
-          {loading ? 'Connecting to Payfast...' : 'Subscribe Now via Payfast (R79/mo)'}
+          {loading ? 'Connecting to Payfast...' : billingCycle === 'annual' ? 'Subscribe Annual via Payfast (R1,490/yr)' : 'Subscribe Now via Payfast (R149/mo)'}
         </button>
 
         <div className="text-center pt-1">

@@ -19,7 +19,7 @@ export default function AthleteProSubscriptionBadge({
 
   async function handleCancel() {
     const ok = window.confirm(
-      'Cancel your Pro Independent Athlete subscription (R79/mo)? You will keep access to Daily Wellness, and sponsor banners will return.'
+      'Cancel your Pro Independent Athlete subscription (R149/mo)? You will keep access to Daily Wellness, and sponsor banners will return.'
     );
     if (!ok) return;
 
@@ -59,7 +59,7 @@ export default function AthleteProSubscriptionBadge({
           <div>
             <strong className="text-white block">Pro Independent Athlete • Active</strong>
             <span className="text-[11px] text-emerald-300">
-              R79/mo via Payfast • Ad-Free + Force Lab Unlocked
+              R149/mo via Payfast • Ad-Free + Force Lab Unlocked
             </span>
           </div>
         </div>

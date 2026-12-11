@@ -173,7 +173,7 @@ export default function CoachDashboard() {
             <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-amber-200">
                 {coachTrial.isTrialExpired
-                  ? "Independent Coach Free Tier: Squad & Wellness tabs active. Upgrade to Pro Coach (R249/mo) to unlock all coaching tools."
+                  ? "Independent Coach Free Tier: Squad & Wellness tabs active. Upgrade to Pro Coach (R799/mo) to unlock all coaching tools."
                   : `Independent Coach Trial: ${coachTrial.daysRemaining} day${coachTrial.daysRemaining === 1 ? "" : "s"} of full Pro access remaining.`}
               </span>
               <button
@@ -181,7 +181,7 @@ export default function CoachDashboard() {
                 onClick={() => setTab('ape')}
                 className="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold"
               >
-                {coachTrial.isTrialExpired ? "Upgrade to Pro Coach (R249/mo)" : "View Pro Plan"}
+                {coachTrial.isTrialExpired ? "Upgrade to Pro Coach (R799/mo)" : "View Pro Plan"}
               </button>
             </div>
           );

@@ -26,7 +26,7 @@ export default function PublicSoloAndDemoSection() {
             Coach Not on FAST Athletics AMS Yet? Train &amp; Track Solo.
           </h3>
           <p className="text-slate-300 leading-relaxed">
-            Start with a <strong>14-day full-access free trial</strong> of Race &amp; APE/WA Scoring, Training Logs, Fitness Tests, and Meet Day Countdowns (plus permanent free Daily Wellness check-ins), or upgrade anytime to <strong>Pro Independent Athlete (R79/mo)</strong> for a 100% ad-free experience, <strong>Force Lab Biomechanics</strong>, and the <strong>Body-Mass &ldquo;What-If&rdquo; Sprint Simulator</strong>.
+            Start with a <strong>14-day full-access free trial</strong> of Race &amp; APE/WA Scoring, Training Logs, Fitness Tests, and Meet Day Countdowns (plus permanent free Daily Wellness check-ins), or upgrade anytime to <strong>Pro Independent Athlete (R149/mo)</strong> for a 100% ad-free experience, <strong>Force Lab Biomechanics</strong>, and the <strong>Body-Mass &ldquo;What-If&rdquo; Sprint Simulator</strong>.
           </p>
         </div>
 
