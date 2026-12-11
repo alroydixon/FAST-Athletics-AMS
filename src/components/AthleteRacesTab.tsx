@@ -9,15 +9,19 @@ import {
   parseMarkInput,
 } from '@/lib/disciplines';
 import AthleteEventChartCard from './AthleteEventChartCard';
+import AthleteLast5ApeCard from './AthleteLast5ApeCard';
+import { calculateApePoints } from '@/lib/apeScoring';
 
 export default function AthleteRacesTab({
   athleteId,
+  profile,
   discipline = 'sprints',
   races,
   wellness = [],
   onSaved,
 }: {
   athleteId: string;
+  profile?: any;
   discipline?: string | null;
   races: any[];
   wellness?: any[];
@@ -113,6 +117,8 @@ export default function AthleteRacesTab({
         </button>
       </form>
 
+      <AthleteLast5ApeCard profile={profile} discipline={discipline} races={races} />
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {Object.entries(byEvent).map(([ev, evRaces]) => (
           <AthleteEventChartCard
@@ -141,6 +147,7 @@ export default function AthleteRacesTab({
               <th>Event</th>
               <th>{isField ? 'Mark' : 'Time'}</th>
               <th>Wind</th>
+              <th>APE / WA Pts</th>
               <th>Meet</th>
             </tr>
           </thead>
@@ -151,6 +158,12 @@ export default function AthleteRacesTab({
                 <td className="font-semibold text-emerald-400">{r.event}</td>
                 <td className="font-mono font-bold">{formatMark(Number(r.time_seconds), discipline)}</td>
                 <td>{r.wind_ms !== null && r.wind_ms !== undefined ? `${r.wind_ms} m/s` : '—'}</td>
+                <td className="font-mono font-semibold text-amber-300">
+                  {(() => {
+                    const ape = profile ? calculateApePoints(profile.gender, profile.age, profile.grade, r.event, Number(r.time_seconds)) : null;
+                    return ape ? `${ape.points} pts (${ape.standardBadge})` : '—';
+                  })()}
+                </td>
                 <td className="text-slate-400">{r.meet_name || '—'}</td>
               </tr>
             ))}
