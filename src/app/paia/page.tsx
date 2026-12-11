@@ -79,7 +79,7 @@ export default function PaiaManualPage() {
             </div>
             <div>
               <span className="text-slate-400 block">Platform Website</span>
-              <strong className="text-white">https://vercel.app</strong>
+              <strong className="text-white">https://ams.teamfast.co.za</strong>
             </div>
           </div>
         </section>
@@ -127,7 +127,7 @@ export default function PaiaManualPage() {
             </div>
             <div>
               <strong className="text-white">5.4 Purpose of Processing &amp; Cross-Border Cloud Hosting:</strong>{' '}
-              Data is processed solely to deliver athlete performance management, team selection, S&amp;C programming, and injury prevention. Cloud database and application infrastructure are hosted on SOC 2-compliant cloud providers with TLS encryption in transit and encryption at rest.
+              Data is processed solely to deliver athlete performance management, team selection, S&amp;C programming, and injury prevention. Cloud database and application infrastructure are hosted on SOC 2-compliant cloud providers with TLS encryption in transit and encryption at rest. Subscription payments for Independent Pro Athletes are processed securely via Payfast (by Network); First At Sports Training cc does not store card numbers or banking credentials.
             </div>
           </div>
         </section>
