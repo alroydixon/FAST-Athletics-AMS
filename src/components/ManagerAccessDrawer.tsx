@@ -21,7 +21,16 @@ export default function ManagerAccessDrawer({
 }) {
   const [programCode, setProgramCode] = useState(initialCode || 'FASTPROGRAM');
   const [saving, setSaving] = useState(false);
+  const [copiedHeadCoach, setCopiedHeadCoach] = useState(false);
   const [copiedAthMgr, setCopiedAthMgr] = useState(false);
+
+  function copyHeadCoachInvite() {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://teamfast.co.za';
+    const url = `${origin}/?role=coach&manager=${encodeURIComponent(managerId)}`;
+    navigator.clipboard.writeText(url);
+    setCopiedHeadCoach(true);
+    setTimeout(() => setCopiedHeadCoach(false), 2500);
+  }
 
   function copyAthleteManagerInvite() {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://ams.teamfast.co.za';
@@ -59,12 +68,18 @@ export default function ManagerAccessDrawer({
         <div>
           <h3 className="font-bold text-sm text-amber-300">Closed Program Access Control</h3>
           <p className="text-[11px] text-slate-400">Head Coaches &amp; Athlete Managers with your Program Access Code can join this closed group.</p>
-          {isPrimaryManager && (
-            <button type="button" onClick={copyAthleteManagerInvite} className="mt-1.5 inline-flex items-center gap-1.5 bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 font-semibold px-2.5 py-1 rounded-lg">
-              {copiedAthMgr ? <Check className="w-3 h-3" /> : <UserPlus className="w-3 h-3" />}
-              {copiedAthMgr ? 'Athlete Manager Invite Copied' : '+ Invite Athlete Manager'}
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <button type="button" onClick={copyHeadCoachInvite} className="inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-2.5 py-1 rounded-lg">
+              {copiedHeadCoach ? <Check className="w-3 h-3" /> : <UserPlus className="w-3 h-3" />}
+              {copiedHeadCoach ? 'Head Coach Invite Copied' : '+ Invite Head Coach'}
             </button>
-          )}
+            {isPrimaryManager && (
+              <button type="button" onClick={copyAthleteManagerInvite} className="inline-flex items-center gap-1.5 bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 font-semibold px-2.5 py-1 rounded-lg">
+                {copiedAthMgr ? <Check className="w-3 h-3" /> : <UserPlus className="w-3 h-3" />}
+                {copiedAthMgr ? 'Athlete Manager Invite Copied' : '+ Invite Athlete Manager'}
+              </button>
+            )}
+          </div>
         </div>
         <form onSubmit={saveProgramCode} className="flex items-center gap-2">
           <span className="text-slate-400">Program Code:</span>

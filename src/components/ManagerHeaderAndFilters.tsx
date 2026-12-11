@@ -1,14 +1,13 @@
 'use client';
 
 import { DISCIPLINE_OPTIONS, CoachingDiscipline } from '@/lib/disciplines';
-import { Shield, UserPlus, Check, KeyRound, LogOut, Calendar } from 'lucide-react';
+import { Shield, KeyRound, LogOut, Calendar, Settings } from 'lucide-react';
 
 export default function ManagerHeaderAndFilters({
   manager,
   coaches,
   activeAthleteCount,
-  copiedInvite,
-  onCopyInvite,
+  onEditProfile,
   showAccessControl,
   setShowAccessControl,
   onSignOut,
@@ -27,8 +26,7 @@ export default function ManagerHeaderAndFilters({
   manager: any;
   coaches: any[];
   activeAthleteCount: number;
-  copiedInvite: boolean;
-  onCopyInvite: () => void;
+  onEditProfile: () => void;
   showAccessControl: boolean;
   setShowAccessControl: (v: boolean) => void;
   onSignOut: () => void;
@@ -49,8 +47,12 @@ export default function ManagerHeaderAndFilters({
       <header className="border-b border-slate-800 bg-slate-900/90 sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400">
-              <Shield className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 overflow-hidden flex items-center justify-center text-amber-400 shrink-0">
+              {manager.avatar_url ? (
+                <img src={manager.avatar_url} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <Shield className="w-5 h-5" />
+              )}
             </div>
             <div>
               <h1 className="text-lg font-bold text-amber-400">{manager.program_manager_id ? 'Athlete Manager' : 'Program Manager'} • {manager.full_name}</h1>
@@ -61,8 +63,12 @@ export default function ManagerHeaderAndFilters({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <button type="button" onClick={onCopyInvite} className="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-3 py-1.5 rounded-lg">
-              {copiedInvite ? <><Check className="w-3.5 h-3.5" /> Coach Invite Copied</> : <><UserPlus className="w-3.5 h-3.5" /> + Invite Head Coach</>}
+            <button
+              type="button"
+              onClick={onEditProfile}
+              className="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-3 py-1.5 rounded-lg"
+            >
+              <Settings className="w-3.5 h-3.5 text-amber-400" /> Edit Profile
             </button>
             <button type="button" onClick={() => setShowAccessControl(!showAccessControl)} className="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold px-3 py-1.5 rounded-lg">
               <KeyRound className="w-3.5 h-3.5" /> Access &amp; Coaches ({coaches.length})

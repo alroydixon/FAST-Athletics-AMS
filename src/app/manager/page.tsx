@@ -7,6 +7,7 @@ import { CoachingDiscipline } from '@/lib/disciplines';
 import ManagerHeaderAndFilters from '@/components/ManagerHeaderAndFilters';
 import ManagerAccessDrawer from '@/components/ManagerAccessDrawer';
 import ManagerDisciplineOverview from '@/components/ManagerDisciplineOverview';
+import ProfileSettingsModal from '@/components/ProfileSettingsModal';
 
 async function fetchAllProgramRows(table: 'race_results' | 'wellness_logs', ids: string[], orderCol: string, asc: boolean) {
   const all: any[] = [];
@@ -40,7 +41,7 @@ export default function ProgramManagerDashboard() {
   const [selectedDiscipline, setSelectedDiscipline] = useState<CoachingDiscipline>('sprints');
   const [selectedCoachId, setSelectedCoachId] = useState<string>('all');
   const [showAccessControl, setShowAccessControl] = useState(false);
-  const [copiedInvite, setCopiedInvite] = useState(false);
+  const [showEditProfile, setShowEditProfile] = useState(false);
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
@@ -111,14 +112,6 @@ export default function ProgramManagerDashboard() {
     setDateTo(end.toISOString().slice(0, 10));
   }
 
-  function copyCoachInvite() {
-    if (!manager) return;
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://teamfast.co.za';
-    const url = `${origin}/?role=coach&manager=${encodeURIComponent(manager.effectiveManagerId || manager.id)}`;
-    navigator.clipboard.writeText(url);
-    setCopiedInvite(true);
-    setTimeout(() => setCopiedInvite(false), 2500);
-  }
 
   const inRange = (d: string) => (!dateFrom || d >= dateFrom) && (!dateTo || d <= dateTo);
 
@@ -169,8 +162,7 @@ export default function ProgramManagerDashboard() {
         coaches={coaches}
         athletes={athletes}
         activeAthleteCount={athletes.filter((a) => !a.is_archived).length}
-        copiedInvite={copiedInvite}
-        onCopyInvite={copyCoachInvite}
+        onEditProfile={() => setShowEditProfile(true)}
         showAccessControl={showAccessControl}
         setShowAccessControl={setShowAccessControl}
         onSignOut={async () => { await supabase.auth.signOut(); router.push('/'); }}
@@ -211,6 +203,14 @@ export default function ProgramManagerDashboard() {
           onRefresh={loadProgramData}
         />
       </main>
+
+      {showEditProfile && (
+        <ProfileSettingsModal
+          profile={manager}
+          onClose={() => setShowEditProfile(false)}
+          onUpdated={(updated) => setManager({ ...manager, ...updated })}
+        />
+      )}
     </div>
   );
 }

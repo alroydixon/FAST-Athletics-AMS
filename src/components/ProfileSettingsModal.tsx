@@ -152,7 +152,7 @@ export default function ProfileSettingsModal({
             />
           )}
 
-          {profile.role === 'coach' && (
+          {(profile.role === 'coach' || profile.role === 'manager') && (
             <>
               <div>
                 <label className="block text-slate-400 mb-1">Club / School / Academy Name</label>
