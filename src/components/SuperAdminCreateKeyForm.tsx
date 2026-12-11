@@ -17,7 +17,8 @@ export default function SuperAdminCreateKeyForm({
     maxUses: number,
     maxCoaches: number,
     maxAthletes: number,
-    maxAthleteManagers?: number
+    maxAthleteManagers?: number,
+    maxAssistantCoaches?: number
   ) => Promise<boolean>;
 }) {
   const [clientName, setClientName] = useState('');
@@ -26,12 +27,13 @@ export default function SuperAdminCreateKeyForm({
   const [maxUses, setMaxUses] = useState(1);
   const [maxCoaches, setMaxCoaches] = useState(5);
   const [maxAthleteManagers, setMaxAthleteManagers] = useState(2);
+  const [maxAssistantCoaches, setMaxAssistantCoaches] = useState(5);
   const [maxAthletes, setMaxAthletes] = useState(30);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!clientName.trim()) return;
-    const ok = await onCreateKey(clientName, customCode, allowedRole, maxUses, maxCoaches, maxAthletes, maxAthleteManagers);
+    const ok = await onCreateKey(clientName, customCode, allowedRole, maxUses, maxCoaches, maxAthletes, maxAthleteManagers, maxAssistantCoaches);
     if (ok) {
       setClientName('');
       setCustomCode('');
@@ -89,6 +91,10 @@ export default function SuperAdminCreateKeyForm({
               <label className="text-purple-300 flex items-center gap-1 font-semibold">
                 Ath. Mgr Seats:
                 <input type="number" min={0} max={25} value={maxAthleteManagers} onChange={(e) => setMaxAthleteManagers(Number(e.target.value))} className="w-14 bg-slate-800 border border-purple-500/40 rounded px-1.5 py-1 text-white" />
+              </label>
+              <label className="text-cyan-300 flex items-center gap-1 font-semibold">
+                Asst. Coach Seats:
+                <input type="number" min={0} max={50} value={maxAssistantCoaches} onChange={(e) => setMaxAssistantCoaches(Number(e.target.value))} className="w-14 bg-slate-800 border border-cyan-500/40 rounded px-1.5 py-1 text-white" />
               </label>
             </>
           )}
