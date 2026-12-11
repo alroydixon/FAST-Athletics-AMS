@@ -190,7 +190,7 @@ export default function CoachDashboard() {
                <CoachNavBar tab={tab} onChange={setTab} discipline={coach.coaching_discipline} />
 
         {tab === 'squad' && (
-          <CoachSquadTab coachId={effectiveCoachId} discipline={coach.coaching_discipline} athletes={athletes} races={filteredRaces} sessions={filteredSessions} tests={filteredTests} wellness={filteredWellness} onSquadUpdated={loadSquadData} />
+          <CoachSquadTab coachId={effectiveCoachId} coachProfile={coach} discipline={coach.coaching_discipline} athletes={athletes} races={filteredRaces} sessions={filteredSessions} tests={filteredTests} wellness={filteredWellness} onSquadUpdated={loadSquadData} />
         )}
         {tab === 'wellness' && <CoachWellnessTab athletes={activeAthletes} wellness={wellness} sessions={sessions} injuries={medical} />}
         {tab === 'medical' && (getIndependentCoachTrialStatus(coach, isAssistant).isTrialExpired ? <CoachProLockCard featureName="Medical & Rehab Hub" coachId={coach.id} coachName={coach.full_name} coachEmail={coach.email} onGoToSquad={() => setTab('squad')} /> : 

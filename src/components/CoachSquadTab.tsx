@@ -11,6 +11,7 @@ type ReadinessTier = 'green' | 'amber' | 'red';
 
 export default function CoachSquadTab({
   coachId,
+  coachProfile,
   discipline = 'sprints',
   athletes,
   races,
@@ -20,6 +21,7 @@ export default function CoachSquadTab({
   onSquadUpdated,
 }: {
   coachId: string;
+  coachProfile?: any;
   discipline?: string | null;
   athletes: any[];
   races: any[];
@@ -36,6 +38,9 @@ export default function CoachSquadTab({
   const [readinessFilter, setReadinessFilter] = useState<ReadinessTier | null>(null);
 
   const [adding, setAdding] = useState(false);
+  const [capError, setCapError] = useState("");
+  const isStandaloneCoach = Boolean(coachProfile && !coachProfile.program_manager_id && !coachProfile.license_key_used);
+  const athleteCap = isStandaloneCoach ? (coachProfile?.is_pro && coachProfile?.subscription_tier === "coach_pro" ? 20 : 10) : null;
   const [newName, setNewName] = useState('');
   const [newGrade, setNewGrade] = useState('Grade 10');
   const [newAge, setNewAge] = useState('16');
@@ -44,7 +49,12 @@ export default function CoachSquadTab({
   async function addPlaceholderAthlete(e: React.FormEvent) {
     e.preventDefault();
     if (!newName.trim()) return;
-    await supabase.from('profiles').insert({
+    if (athleteCap !== null && activeAthletes.length >= athleteCap) {
+      setCapError(`Roster limit reached (${activeAthletes.length}/${athleteCap} athletes). Upgrade to Coach Pro (R999/mo) for up to 20 athletes.`);
+      return;
+    }
+    setCapError("");
+    const { error: insErr } = await supabase.from('profiles').insert({
       full_name: newName.trim(),
       role: 'athlete',
       coach_id: coachId,
@@ -53,6 +63,7 @@ export default function CoachSquadTab({
       age: parseInt(newAge) || null,
       gender: newGender,
     });
+    if (insErr) { setCapError(insErr.message); return; }
     setNewName('');
     setAdding(false);
     onSquadUpdated();
@@ -234,7 +245,7 @@ export default function CoachSquadTab({
               <strong className="text-2xl text-white font-mono block mt-1.5">{activeAthletes.length}</strong>
             </div>
             <span className="text-[11px] text-slate-400 mt-2">
-              {activeAthletes.length - readinessSummary.checkedIn} awaiting check-in
+              {athleteCap !== null ? `Seats: ${activeAthletes.length} / ${athleteCap} (${athleteCap === 20 ? "Pro" : "Squad"})` : `${activeAthletes.length - readinessSummary.checkedIn} awaiting check-in`}
             </span>
           </div>
         </div>
@@ -265,8 +276,11 @@ export default function CoachSquadTab({
           >
             {showHidden ? 'Back to Active Squad' : `Hidden / Alumni (${hiddenCount})`}
           </button>
+          {capError && <span className="text-rose-400 font-semibold">{capError}</span>}
           <button
             type="button"
+            disabled={athleteCap !== null && activeAthletes.length >= athleteCap}
+            title={athleteCap !== null && activeAthletes.length >= athleteCap ? `Limit of ${athleteCap} active athletes reached` : "Add Athlete"}
             onClick={() => setAdding(!adding)}
             className="flex items-center gap-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-3 py-1.5 rounded-lg"
           >
