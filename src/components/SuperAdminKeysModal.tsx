@@ -31,6 +31,8 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
   async function fetchRoster() {
     const { data, error } = await supabase.rpc('admin_get_client_roster');
     if (!error && data) setRoster(data);
+    const { data: scIds } = await supabase.rpc('admin_list_linked_assistant_ids');
+    if (scIds) setSquadLinks(scIds.map((id: string) => ({ assistant_coach_id: id })));
   }
 
   async function createKey(
