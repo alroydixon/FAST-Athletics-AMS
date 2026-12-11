@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
-import { Ban, UserCheck, Trash2, UserPlus, Check } from 'lucide-react';
+import { Ban, UserCheck, Trash2, UserPlus, Check, ArrowRight, UserMinus } from 'lucide-react';
 
 export default function ManagerAccessDrawer({
   managerId,
@@ -23,6 +23,40 @@ export default function ManagerAccessDrawer({
   const [saving, setSaving] = useState(false);
   const [copiedHeadCoach, setCopiedHeadCoach] = useState(false);
   const [copiedAthMgr, setCopiedAthMgr] = useState(false);
+  const [selectedHeadCoachId, setSelectedHeadCoachId] = useState(coaches[0]?.id || '');
+  const [copiedAsstCoach, setCopiedAsstCoach] = useState(false);
+  const [programAssistants, setProgramAssistants] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (!selectedHeadCoachId && coaches.length > 0) setSelectedHeadCoachId(coaches[0].id);
+  }, [coaches, selectedHeadCoachId]);
+
+  useEffect(() => {
+    if (!managerId) return;
+    supabase.rpc('program_manager_manage_assistants', { p_manager_id: managerId, p_action: 'list' })
+      .then(({ data }) => { if (data) setProgramAssistants(data); });
+  }, [managerId]);
+
+  function copyAssistantCoachInvite() {
+    const targetCoachId = selectedHeadCoachId || coaches[0]?.id;
+    if (!targetCoachId) return;
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://teamfast.co.za';
+    const url = `${origin}/?role=coach&coach=${encodeURIComponent(targetCoachId)}`;
+    navigator.clipboard.writeText(url);
+    setCopiedAsstCoach(true);
+    setTimeout(() => setCopiedAsstCoach(false), 2500);
+  }
+
+  async function delinkProgramAssistant(row: any) {
+    if (!confirm(`Delink Assistant Coach ${row.assistant_name} from Head Coach ${row.head_coach_name}?`)) return;
+    const { data } = await supabase.rpc('program_manager_manage_assistants', {
+      p_manager_id: managerId,
+      p_action: 'delink',
+      p_assistant_id: row.assistant_id,
+      p_head_coach_id: row.head_coach_id,
+    });
+    if (data) setProgramAssistants(data);
+  }
 
   function copyHeadCoachInvite() {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://teamfast.co.za';
@@ -73,6 +107,29 @@ export default function ManagerAccessDrawer({
               {copiedHeadCoach ? <Check className="w-3 h-3" /> : <UserPlus className="w-3 h-3" />}
               {copiedHeadCoach ? 'Head Coach Invite Copied' : '+ Invite Head Coach'}
             </button>
+            {coaches.length > 0 && (
+              <div className="inline-flex items-center gap-1 bg-slate-800 border border-emerald-500/30 rounded-lg p-0.5">
+                <select
+                  value={selectedHeadCoachId}
+                  onChange={(e) => setSelectedHeadCoachId(e.target.value)}
+                  className="bg-transparent text-slate-200 px-2 py-1 text-[11px] outline-none capitalize"
+                >
+                  {coaches.map((c) => (
+                    <option key={c.id} value={c.id} className="bg-slate-900">
+                      {c.full_name} ({c.coaching_discipline || 'sprints'})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={copyAssistantCoachInvite}
+                  className="inline-flex items-center gap-1 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-semibold px-2.5 py-1 rounded-md"
+                >
+                  {copiedAsstCoach ? <Check className="w-3 h-3" /> : <UserPlus className="w-3 h-3" />}
+                  {copiedAsstCoach ? 'Assistant Invite Copied' : '+ Invite Assistant Coach'}
+                </button>
+              </div>
+            )}
             {isPrimaryManager && (
               <button type="button" onClick={copyAthleteManagerInvite} className="inline-flex items-center gap-1.5 bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 font-semibold px-2.5 py-1 rounded-lg">
                 {copiedAthMgr ? <Check className="w-3 h-3" /> : <UserPlus className="w-3 h-3" />}
@@ -128,6 +185,36 @@ export default function ManagerAccessDrawer({
         {coaches.length === 0 && (
           <p className="py-3 text-slate-500">No coaches linked yet. Click "+ Invite Head Coach" above to send an invite link.</p>
         )}
+      </div>
+
+      <div className="pt-2 border-t border-slate-800 space-y-2">
+        <h4 className="font-bold text-xs text-emerald-300">Linked Assistant Coaches ({programAssistants.length})</h4>
+        <div className="divide-y divide-slate-800">
+          {programAssistants.map((pa) => (
+            <div key={`${pa.assistant_id}_${pa.head_coach_id}`} className="py-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-bold text-white">{pa.assistant_name}</span>
+                <ArrowRight className="w-3.5 h-3.5 text-sky-400" />
+                <span className="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-sky-300 font-semibold">
+                  Head Coach: {pa.head_coach_name}
+                </span>
+                <span className="px-2 py-0.5 rounded bg-slate-800 text-emerald-300 capitalize">
+                  {pa.discipline || 'sprints'}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => delinkProgramAssistant(pa)}
+                className="inline-flex items-center gap-1 bg-slate-800 hover:bg-rose-950 px-2.5 py-1 rounded text-rose-400"
+              >
+                <UserMinus className="w-3 h-3" /> Delink
+              </button>
+            </div>
+          ))}
+          {programAssistants.length === 0 && (
+            <p className="py-2 text-slate-500">No Assistant Coaches linked to Head Coaches in this program yet.</p>
+          )}
+        </div>
       </div>
 
       <div className="pt-2 border-t border-slate-800 space-y-2">
