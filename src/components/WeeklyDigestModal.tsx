@@ -38,7 +38,7 @@ export default function WeeklyDigestModal({
 const intlPhone = cleanPhone.startsWith('0') ? `27${cleanPhone.slice(1)}` : cleanPhone;
 const encodedText = encodeURIComponent(digest.whatsappText);
 const whatsappUrl = intlPhone
-  ? 'https://wa.me' + intlPhone + '?text=' + encodedText
+  ? 'https://wa.me/' + intlPhone + '?text=' + encodedText
   : 'https://whatsapp.com' + encodedText;
 
   const mailtoUrl = `mailto:${encodeURIComponent(coach.email || '')}?subject=${encodeURIComponent(
