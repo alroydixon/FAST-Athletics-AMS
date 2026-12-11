@@ -5,7 +5,9 @@ import { supabase } from '@/lib/supabase';
 import SquadRosterTable from './SquadRosterTable';
 import CoachAthleteModal from './CoachAthleteModal';
 import AthletePassportModal from './AthletePassportModal';
-import { UserPlus, Search } from 'lucide-react';
+import { UserPlus, Search, HeartPulse, Activity, Users } from 'lucide-react';
+
+type ReadinessTier = 'green' | 'amber' | 'red';
 
 export default function CoachSquadTab({
   coachId,
@@ -31,6 +33,7 @@ export default function CoachSquadTab({
   const [search, setSearch] = useState('');
   const [showHidden, setShowHidden] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [readinessFilter, setReadinessFilter] = useState<ReadinessTier | null>(null);
 
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState('');
@@ -70,18 +73,173 @@ export default function CoachSquadTab({
     setTimeout(() => setCopiedId(null), 2500);
   }
 
+  const activeAthletes = useMemo(() => athletes.filter((a) => !a.is_archived), [athletes]);
+  const hiddenCount = useMemo(() => athletes.filter((a) => a.is_archived).length, [athletes]);
+
+  const readinessSummary = useMemo(() => {
+    const scores: number[] = [];
+    let green = 0, amber = 0, red = 0;
+
+    activeAthletes.forEach((a) => {
+      const latest = wellness.find((w) => w.athlete_id === a.id);
+      if (latest?.composite_score) {
+        const s = Number(latest.composite_score);
+        scores.push(s);
+        if (s >= 40) green++;
+        else if (s >= 30) amber++;
+        else red++;
+      }
+    });
+
+    const avg = scores.length > 0 ? +(scores.reduce((acc, v) => acc + v, 0) / scores.length).toFixed(1) : null;
+    return { avg, checkedIn: scores.length, green, amber, red };
+  }, [activeAthletes, wellness]);
+
+  const breakdownTiers: {
+    key: ReadinessTier;
+    label: string;
+    count: number;
+    barClass: string;
+    pillClass: string;
+    activeRing: string;
+  }[] = [
+    {
+      key: 'green',
+      label: 'Ready',
+      count: readinessSummary.green,
+      barClass: 'bg-emerald-500',
+      pillClass: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/15',
+      activeRing: 'ring-1 ring-emerald-400 bg-emerald-500/20',
+    },
+    {
+      key: 'amber',
+      label: 'Caution',
+      count: readinessSummary.amber,
+      barClass: 'bg-amber-400',
+      pillClass: 'bg-amber-400/10 border-amber-400/20 text-amber-300 hover:bg-amber-400/15',
+      activeRing: 'ring-1 ring-amber-300 bg-amber-400/20',
+    },
+    {
+      key: 'red',
+      label: 'Fatigue',
+      count: readinessSummary.red,
+      barClass: 'bg-rose-500',
+      pillClass: 'bg-rose-500/10 border-rose-500/20 text-rose-400 hover:bg-rose-500/15',
+      activeRing: 'ring-1 ring-rose-400 bg-rose-500/20',
+    },
+  ];
+
+  const handleToggleTier = (tier: ReadinessTier) => {
+    setShowHidden(false);
+    setReadinessFilter((prev) => (prev === tier ? null : tier));
+  };
+
   const visibleAthletes = useMemo(() => {
     return athletes.filter((a) => {
       if (Boolean(a.is_archived) !== showHidden) return false;
       if (search.trim() && !a.full_name.toLowerCase().includes(search.trim().toLowerCase())) return false;
+      if (!showHidden && readinessFilter) {
+        const latest = wellness.find((w) => w.athlete_id === a.id);
+        if (!latest?.composite_score) return false;
+        const s = Number(latest.composite_score);
+        if (readinessFilter === 'green' && s < 40) return false;
+        if (readinessFilter === 'amber' && (s < 30 || s >= 40)) return false;
+        if (readinessFilter === 'red' && s >= 30) return false;
+      }
       return true;
     });
-  }, [athletes, showHidden, search]);
-
-  const hiddenCount = useMemo(() => athletes.filter((a) => a.is_archived).length, [athletes]);
+  }, [athletes, showHidden, search, readinessFilter, wellness]);
 
   return (
     <div className="space-y-4">
+      {!showHidden && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between">
+            <div>
+              <span className="text-slate-400 flex items-center gap-1 font-semibold">
+                <HeartPulse className="w-3.5 h-3.5 text-emerald-400" /> Collective Readiness
+              </span>
+              <strong className="text-2xl text-emerald-400 font-mono block mt-1.5">
+                {readinessSummary.avg !== null ? `${readinessSummary.avg}/50` : '—'}
+              </strong>
+            </div>
+            <span className="text-[11px] text-slate-400 mt-2">{readinessSummary.checkedIn} active check-ins</span>
+          </div>
+
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <span className="text-slate-400 flex items-center gap-1 font-semibold">
+                <Activity className="w-3.5 h-3.5 text-amber-400" /> Readiness Breakdown
+              </span>
+              {readinessFilter ? (
+                <button
+                  type="button"
+                  onClick={() => setReadinessFilter(null)}
+                  className="text-[10px] text-slate-300 hover:text-white underline"
+                >
+                  Clear filter
+                </button>
+              ) : (
+                <span className="text-[10px] text-slate-500 font-mono">{readinessSummary.checkedIn} Logged</span>
+              )}
+            </div>
+
+            <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden flex gap-0.5 my-2.5">
+              {readinessSummary.checkedIn > 0 &&
+                breakdownTiers.map(
+                  (t) =>
+                    t.count > 0 && (
+                      <div
+                        key={t.key}
+                        style={{ width: `${(t.count / readinessSummary.checkedIn) * 100}%` }}
+                        className={`${t.barClass} h-full transition-all duration-300`}
+                      />
+                    )
+                )}
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5">
+              {breakdownTiers.map((t) => {
+                const pct =
+                  readinessSummary.checkedIn > 0
+                    ? Math.round((t.count / readinessSummary.checkedIn) * 100)
+                    : 0;
+                const isSelected = readinessFilter === t.key;
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => handleToggleTier(t.key)}
+                    title={`Filter squad by ${t.label}`}
+                    className={`px-2 py-1.5 rounded-lg border text-left transition ${t.pillClass} ${
+                      isSelected ? t.activeRing : ''
+                    }`}
+                  >
+                    <div className="flex items-baseline justify-between gap-1">
+                      <span className="text-sm font-bold font-mono">{t.count}</span>
+                      <span className="text-[10px] opacity-75 font-mono">{pct}%</span>
+                    </div>
+                    <span className="text-[10px] opacity-85 block truncate">{t.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between">
+            <div>
+              <span className="text-slate-400 flex items-center gap-1 font-semibold">
+                <Users className="w-3.5 h-3.5 text-sky-400" /> Active Squad
+              </span>
+              <strong className="text-2xl text-white font-mono block mt-1.5">{activeAthletes.length}</strong>
+            </div>
+            <span className="text-[11px] text-slate-400 mt-2">
+              {activeAthletes.length - readinessSummary.checkedIn} awaiting check-in
+            </span>
+          </div>
+        </div>
+      )}
+
       <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
@@ -97,7 +255,10 @@ export default function CoachSquadTab({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setShowHidden(!showHidden)}
+            onClick={() => {
+              setShowHidden(!showHidden);
+              setReadinessFilter(null);
+            }}
             className={`px-3 py-1.5 rounded-lg font-semibold ${
               showHidden ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
             }`}
@@ -144,7 +305,7 @@ export default function CoachSquadTab({
       />
 
       {selectedAthlete && (
-                <CoachAthleteModal
+        <CoachAthleteModal
           athlete={selectedAthlete}
           discipline={discipline}
           races={races.filter((r) => r.athlete_id === selectedAthlete.id)}
