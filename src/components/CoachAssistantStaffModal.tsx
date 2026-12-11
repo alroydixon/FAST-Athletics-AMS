@@ -38,7 +38,7 @@ export default function CoachAssistantStaffModal({
   }
 
   function copyInvite() {
-    const origin = typeof window !== "undefined" ? window.location.origin : "https://vercel.app";
+    const origin = typeof window !== "undefined" ? window.location.origin : "https://teamfast.co.za";
     navigator.clipboard.writeText(`${origin}/?role=coach&coach=${encodeURIComponent(headCoachId)}`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);

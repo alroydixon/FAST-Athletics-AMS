@@ -31,7 +31,7 @@ export default function MedicalHubTab({
   const [copiedMedInvite, setCopiedMedInvite] = useState(false);
 
   function copyMedicalInvite() {
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://vercel.app';
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://teamfast.co.za';
     const url = `${origin}/?role=medical&coach=${encodeURIComponent(coachId)}`;
     navigator.clipboard.writeText(url);
     setCopiedMedInvite(true);

@@ -40,7 +40,7 @@ export default function CoachHeader({
 
   function copyInviteLink(targetRole: 'athlete' | 'coach') {
     const origin =
-      typeof window !== 'undefined' ? window.location.origin : 'https://vercel.app';
+      typeof window !== 'undefined' ? window.location.origin : 'https://teamfast.co.za';
     const url = `${origin}/?role=${targetRole}&coach=${encodeURIComponent(effectiveCoachId)}`;
     navigator.clipboard.writeText(url);
     setCopiedRole(targetRole);

@@ -48,7 +48,7 @@ export default function SuperAdminKeysTab({
   }
 
   function copyWhatsAppInvite(k: any) {
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://vercel.app';
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://teamfast.co.za';
     const roleParam = k.allowed_role === 'any' ? 'manager' : k.allowed_role;
     const link = `${origin}/?role=${roleParam}&key=${encodeURIComponent(k.license_key)}`;
     const capText =

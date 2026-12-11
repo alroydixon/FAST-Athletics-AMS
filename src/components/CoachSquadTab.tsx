@@ -63,7 +63,7 @@ export default function CoachSquadTab({
 
   function copyAthleteInvite(athlete: any, e: React.MouseEvent) {
     e.stopPropagation();
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://vercel.app';
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://teamfast.co.za';
     const url = `${origin}/?role=athlete&coach=${encodeURIComponent(coachId)}&athlete=${encodeURIComponent(athlete.id)}`;
     navigator.clipboard.writeText(url);
     setCopiedId(athlete.id);

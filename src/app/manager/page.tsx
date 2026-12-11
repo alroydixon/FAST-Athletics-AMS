@@ -113,7 +113,7 @@ export default function ProgramManagerDashboard() {
 
   function copyCoachInvite() {
     if (!manager) return;
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://vercel.app';
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://teamfast.co.za';
     const url = `${origin}/?role=coach&manager=${encodeURIComponent(manager.effectiveManagerId || manager.id)}`;
     navigator.clipboard.writeText(url);
     setCopiedInvite(true);
