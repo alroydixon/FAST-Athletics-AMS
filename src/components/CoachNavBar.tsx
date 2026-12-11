@@ -1,8 +1,8 @@
 'use client';
 
-import { Users, HeartPulse, Stethoscope, CalendarRange, CalendarCheck, Trophy, Award, Gauge, Zap, FileSpreadsheet, Dumbbell } from 'lucide-react';
+import { Users, HeartPulse, Stethoscope, CalendarRange, CalendarCheck, Trophy, Award, Gauge, Zap, FileSpreadsheet, Dumbbell, FileText } from 'lucide-react';
 
-export type CoachTab = 'squad' | 'wellness' | 'medical' | 'season' | 'meets' | 'records' | 'ape' | 'sc' | 'force' | 'relays' | 'import';
+export type CoachTab = 'squad' | 'wellness' | 'medical' | 'season' | 'meets' | 'records' | 'ape' | 'sc' | 'force' | 'relays' | 'reports' | 'import';
 
 const NAV_ITEMS: { id: CoachTab; label: string; Icon: any }[] = [
   { id: 'squad', label: 'Squad', Icon: Users },
@@ -15,6 +15,7 @@ const NAV_ITEMS: { id: CoachTab; label: string; Icon: any }[] = [
   { id: 'sc', label: 'S & C', Icon: Dumbbell },
   { id: 'force', label: 'Force Lab', Icon: Gauge },
   { id: 'relays', label: 'Relays', Icon: Zap },
+  { id: 'reports', label: 'Reports', Icon: FileText },
   { id: 'import', label: 'Import', Icon: FileSpreadsheet },
 ];
 

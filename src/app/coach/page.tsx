@@ -15,6 +15,7 @@ import CoachApeScoreTab from '@/components/CoachApeScoreTab';
 import CoachScTab from '@/components/CoachScTab';
 import CoachRelayTab from '@/components/CoachRelayTab';
 import CoachImportExportTab from '@/components/CoachImportExportTab';
+import CoachReportsTab from '@/components/CoachReportsTab';
 import CoachForcePredictorTab from '@/components/CoachForcePredictorTab';
 import ProfileSettingsModal from '@/components/ProfileSettingsModal';
 import WeeklyDigestModal from '@/components/WeeklyDigestModal';
@@ -190,6 +191,18 @@ export default function CoachDashboard() {
        />
      )}
         {tab === 'relays' && <CoachRelayTab athletes={activeAthletes} races={races} medical={medical} wellness={wellness} />}
+        {tab === 'reports' && (
+          <CoachReportsTab
+            coachName={coach.full_name}
+            clubName={coach.club_name || 'FAST Athletics AMS'}
+            discipline={coach.coaching_discipline}
+            athletes={activeAthletes}
+            races={races}
+            sessions={sessions}
+            tests={tests}
+            wellness={wellness}
+          />
+        )}
         {tab === 'import' && <CoachImportExportTab athletes={athletes} races={filteredRaces} tests={filteredTests} onImported={loadSquadData} />}
       </main>
 
