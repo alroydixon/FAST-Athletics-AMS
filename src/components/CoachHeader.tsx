@@ -69,7 +69,7 @@ export default function CoachHeader({
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                {coach.club_name || 'FAST Athletics Academy'} • {activeCount} Active Athletes
+                {coach.club_name || 'FAST Athletics AMS'} • {activeCount} Active Athletes
               </p>
             </div>
           </div>
