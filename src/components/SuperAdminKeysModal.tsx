@@ -5,11 +5,12 @@ import { supabase } from '@/lib/supabase';
 import SuperAdminKeysTab from './SuperAdminKeysTab';
 import SuperAdminClientRosterTab from './SuperAdminClientRosterTab';
 import SuperAdminIndependentTab from './SuperAdminIndependentTab';
+import SuperAdminIndependentCoachesTab from './SuperAdminIndependentCoachesTab';
 import SuperAdminSponsorsTab from './SuperAdminSponsorsTab';
 import { KeyRound, X, Users, Megaphone, Crown } from 'lucide-react';
 
 export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }) {
-  const [tab, setTab] = useState<'keys' | 'roster' | 'independent' | 'sponsors'>('keys');
+  const [tab, setTab] = useState<'keys' | 'roster' | 'independent' | 'independent_coaches' | 'sponsors'>('keys');
   const [keys, setKeys] = useState<any[]>([]);
   const [roster, setRoster] = useState<any[]>([]);
   const [saving, setSaving] = useState(false);
@@ -118,6 +119,11 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
     [roster]
   );
 
+  const independentCoaches = useMemo(
+    () => roster.filter((u) => u.role === 'coach' && !u.coach_id && !u.program_manager_id),
+    [roster]
+  );
+
   const seatStats = useMemo(() => {
     const active = roster.filter((u) => !u.is_suspended);
     return {
@@ -199,6 +205,15 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
           </button>
           <button
             type="button"
+            onClick={() => setTab('independent_coaches')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition ${
+              tab === 'independent_coaches' ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300 hover:text-white'
+            }`}
+          >
+            <Crown className="w-3.5 h-3.5" /> Independent Coaches ({independentCoaches.length})
+          </button>
+          <button
+            type="button"
             onClick={() => setTab('sponsors')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition ${
               tab === 'sponsors' ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-300 hover:text-white'
@@ -225,6 +240,12 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
         {tab === 'independent' && (
           <SuperAdminIndependentTab
             independentAthletes={independentAthletes}
+            onTogglePro={toggleAthletePro}
+          />
+        )}
+        {tab === 'independent_coaches' && (
+          <SuperAdminIndependentCoachesTab
+            independentCoaches={independentCoaches}
             onTogglePro={toggleAthletePro}
           />
         )}
