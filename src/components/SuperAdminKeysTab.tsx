@@ -129,10 +129,20 @@ export default function SuperAdminKeysTab({
               <div className="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 p-2 rounded-lg">
                 <div className="flex flex-wrap items-center gap-3">
                   {k.allowed_role !== 'coach' && (
-                    <label className="text-sky-300 flex items-center gap-1 font-semibold">
-                      Max Coaches:
-                      <input type="number" min={1} max={100} value={editCoaches} onChange={(e) => setEditCoaches(Number(e.target.value))} className="w-16 bg-slate-800 border border-sky-500/40 rounded px-2 py-1 text-white" />
-                    </label>
+                    <>
+                      <label className="text-sky-300 flex items-center gap-1 font-semibold">
+                        Max Coaches:
+                        <input type="number" min={1} max={100} value={editCoaches} onChange={(e) => setEditCoaches(Number(e.target.value))} className="w-16 bg-slate-800 border border-sky-500/40 rounded px-2 py-1 text-white" />
+                      </label>
+                      <label className="text-purple-300 flex items-center gap-1 font-semibold">
+                        Max Ath. Mgrs:
+                        <input type="number" min={0} max={25} value={editAthMgrs} onChange={(e) => setEditAthMgrs(Number(e.target.value))} className="w-16 bg-slate-800 border border-purple-500/40 rounded px-2 py-1 text-white" />
+                      </label>
+                      <label className="text-cyan-300 flex items-center gap-1 font-semibold">
+                        Max Asst. Coaches:
+                        <input type="number" min={0} max={50} value={editAsstCoaches} onChange={(e) => setEditAsstCoaches(Number(e.target.value))} className="w-16 bg-slate-800 border border-cyan-500/40 rounded px-2 py-1 text-white" />
+                      </label>
+                    </>
                   )}
                   <label className="text-emerald-300 flex items-center gap-1 font-semibold">
                     Max Athletes:
