@@ -116,7 +116,7 @@ export function generateWeeklyDigest(
 
   // 5. Build WhatsApp & Email formatted messages
   const lines: string[] = [
-    `*SPRINT AMS — WEEKLY SQUAD DIGEST*`,
+    `*FAST ATHLETICS AMS — WEEKLY SQUAD DIGEST*`,
     `Coach: ${coachName}`,
     `Period: ${periodLabel}`,
     `Active Squad: ${activeAthletes.length} runners | Weekly Volume: ${squadVolumeM}m`,
