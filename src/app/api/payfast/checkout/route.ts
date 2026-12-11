@@ -14,10 +14,12 @@ function pfEncode(val: string): string {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { athleteId, fullName, email } = body;
+    const { athleteId, coachId, fullName, email, planType } = body;
+    const isCoachPlan = planType === 'coach' || Boolean(coachId);
+    const targetId = isCoachPlan ? coachId : athleteId;
 
-    if (!athleteId) {
-      return NextResponse.json({ error: 'Missing athleteId' }, { status: 400 });
+    if (!targetId) {
+      return NextResponse.json({ error: 'Missing profile ID' }, { status: 400 });
     }
 
     const isSandbox = process.env.PAYFAST_SANDBOX !== 'false';
@@ -28,29 +30,29 @@ export async function POST(req: NextRequest) {
     ).trim();
 
     const origin = new URL(req.url).origin;
-    const nameParts = (fullName || 'FAST Athlete').trim().split(/\s+/);
+    const nameParts = (fullName || (isCoachPlan ? 'FAST Coach' : 'FAST Athlete')).trim().split(/\s+/);
     const nameFirst = nameParts[0] || 'FAST';
-    const nameLast = nameParts.slice(1).join(' ') || 'Athlete';
+    const nameLast = nameParts.slice(1).join(' ') || (isCoachPlan ? 'Coach' : 'Athlete');
     const billingDate = new Date().toISOString().slice(0, 10);
 
     // Ordered entries array guarantees exact key order matches HTML form submission
     const entries: [string, string][] = [
       ['merchant_id', merchantId],
       ['merchant_key', merchantKey],
-      ['return_url', `${origin}/athlete?pro_upgraded=1`],
-      ['cancel_url', `${origin}/athlete?pro_cancelled=1`],
+      ['return_url', `${origin}/${isCoachPlan ? 'coach' : 'athlete'}?pro_upgraded=1`],
+      ['cancel_url', `${origin}/${isCoachPlan ? 'coach' : 'athlete'}?pro_cancelled=1`],
       ['notify_url', `${origin}/api/payfast/webhook`],
       ['name_first', nameFirst],
       ['name_last', nameLast],
       ['email_address', (email || 'athlete@teamfast.co.za').trim()],
-      ['m_payment_id', `PRO-${athleteId.slice(0, 8)}-${Date.now()}`],
-      ['amount', '79.00'],
-      ['item_name', 'FAST Athletics AMS Pro Athlete'],
-      ['item_description', 'Monthly Ad-Free Pro Athlete Subscription'],
-      ['custom_str1', athleteId],
+      ['m_payment_id', `${isCoachPlan ? 'COACH' : 'PRO'}-${targetId.slice(0, 8)}-${Date.now()}`],
+      ['amount', isCoachPlan ? '249.00' : '79.00'],
+      ['item_name', isCoachPlan ? 'FAST Athletics AMS Pro Coach' : 'FAST Athletics AMS Pro Athlete'],
+      ['item_description', isCoachPlan ? 'Monthly Pro Independent Coach Subscription' : 'Monthly Ad-Free Pro Athlete Subscription'],
+      ['custom_str1', targetId],
       ['subscription_type', '1'],
       ['billing_date', billingDate],
-      ['recurring_amount', '79.00'],
+      ['recurring_amount', isCoachPlan ? '249.00' : '79.00'],
       ['frequency', '3'],
       ['cycles', '0'],
     ];

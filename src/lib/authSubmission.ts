@@ -56,7 +56,7 @@ export async function submitAuthForm({
 
   const cleanCoachId = coachId.trim();
   const cleanManagerId = managerId.trim();
-  const needsPlatformKey = (role === 'manager' && !cleanManagerId) || (role === 'coach' && !cleanCoachId);
+  const needsPlatformKey = (role === 'manager' && !cleanManagerId) || (role === 'coach' && !cleanCoachId && Boolean(platformKey.trim()));
   let resolvedDiscipline: CoachingDiscipline = discipline;
 
   if (needsPlatformKey) {

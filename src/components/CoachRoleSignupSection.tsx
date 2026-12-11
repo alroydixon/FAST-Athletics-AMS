@@ -74,7 +74,7 @@ export default function CoachRoleSignupSection({
 
           <div className="bg-amber-950/30 border border-amber-500/50 rounded-xl p-3 space-y-1.5">
             <label className="flex items-center gap-1.5 text-xs text-amber-300 font-bold">
-              <KeyRound className="w-3.5 h-3.5" /> Platform License Key (Invite-Only Access)
+              <KeyRound className="w-3.5 h-3.5" /> Platform License Key (Optional — leave blank for 14-Day Free Trial)
             </label>
             <input
               required
