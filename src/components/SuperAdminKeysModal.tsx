@@ -13,6 +13,7 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
   const [tab, setTab] = useState<'keys' | 'roster' | 'independent' | 'independent_coaches' | 'sponsors'>('keys');
   const [keys, setKeys] = useState<any[]>([]);
   const [roster, setRoster] = useState<any[]>([]);
+  const [squadLinks, setSquadLinks] = useState<any[]>([]);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
 
@@ -119,10 +120,16 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
     [roster]
   );
 
-  const independentCoaches = useMemo(
-    () => roster.filter((u) => u.role === 'coach' && !u.coach_id && !u.program_manager_id),
-    [roster]
-  );
+  const independentCoaches = useMemo(() => {
+    const linkedAssistantIds = new Set(squadLinks.map((s) => s.assistant_coach_id));
+    return roster.filter(
+      (u) =>
+        u.role === 'coach' &&
+        !u.coach_id &&
+        !u.program_manager_id &&
+        !linkedAssistantIds.has(u.id)
+    );
+  }, [roster, squadLinks]);
 
   const seatStats = useMemo(() => {
     const active = roster.filter((u) => !u.is_suspended);
