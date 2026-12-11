@@ -44,7 +44,7 @@ export default function PublicSoloAndDemoSection() {
             Ready to onboard your school or athletics club?
           </h3>
           <p className="text-slate-300">
-            Book a 15-minute live walkthrough with the <strong>FAST Athletics AMS</strong> team (<span className="text-emerald-300">info@teamfast.co.za</span>).
+            Book a 15-minute live walkthrough with the <strong>FAST Athletics AMS</strong> team.
           </p>
         </div>
 
