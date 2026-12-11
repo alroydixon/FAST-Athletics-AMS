@@ -24,7 +24,7 @@ export default function ManagerAccessDrawer({
   const [copiedAthMgr, setCopiedAthMgr] = useState(false);
 
   function copyAthleteManagerInvite() {
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://fast-athletics-ams.vercel.app';
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://ams.teamfast.co.za';
     const url = `${origin}/?role=manager&manager=${encodeURIComponent(managerId)}&invite=${encodeURIComponent(programCode)}`;
     navigator.clipboard.writeText(url);
     setCopiedAthMgr(true);
