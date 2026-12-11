@@ -6,14 +6,16 @@ import SuperAdminKeysTab from './SuperAdminKeysTab';
 import SuperAdminClientRosterTab from './SuperAdminClientRosterTab';
 import SuperAdminIndependentTab from './SuperAdminIndependentTab';
 import SuperAdminIndependentCoachesTab from './SuperAdminIndependentCoachesTab';
+import SuperAdminAssistantCoachesTab from './SuperAdminAssistantCoachesTab';
 import SuperAdminSponsorsTab from './SuperAdminSponsorsTab';
 import { KeyRound, X, Users, Megaphone, Crown } from 'lucide-react';
 
 export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }) {
-  const [tab, setTab] = useState<'keys' | 'roster' | 'independent' | 'independent_coaches' | 'sponsors'>('keys');
+  const [tab, setTab] = useState<'keys' | 'roster' | 'independent' | 'independent_coaches' | 'assistant_coaches' | 'sponsors'>('keys');
   const [keys, setKeys] = useState<any[]>([]);
   const [roster, setRoster] = useState<any[]>([]);
   const [squadLinks, setSquadLinks] = useState<any[]>([]);
+  const [assistantLinks, setAssistantLinks] = useState<any[]>([]);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
 
@@ -31,8 +33,11 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
   async function fetchRoster() {
     const { data, error } = await supabase.rpc('admin_get_client_roster');
     if (!error && data) setRoster(data);
-    const { data: scIds } = await supabase.rpc('admin_list_linked_assistant_ids');
-    if (scIds) setSquadLinks(scIds.map((id: string) => ({ assistant_coach_id: id })));
+    const { data: asstRows } = await supabase.rpc('admin_manage_assistant_links', { p_action: 'list' });
+    if (asstRows) {
+      setAssistantLinks(asstRows);
+      setSquadLinks(asstRows.map((r: any) => ({ assistant_coach_id: r.assistant_id })));
+    }
   }
 
   async function createKey(
@@ -110,6 +115,18 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
   async function toggleUserSuspension(userId: string) {
     const { error } = await supabase.rpc('admin_toggle_user_suspension', { p_user_id: userId });
     if (!error) fetchRoster();
+  }
+
+  async function delinkAssistantFromSuperAdmin(assistantId: string, headCoachId: string) {
+    const { data } = await supabase.rpc('admin_manage_assistant_links', {
+      p_action: 'delink',
+      p_assistant_id: assistantId,
+      p_head_coach_id: headCoachId,
+    });
+    if (data) {
+      setAssistantLinks(data);
+      setSquadLinks(data.map((r: any) => ({ assistant_coach_id: r.assistant_id })));
+    }
   }
 
   async function toggleAthletePro(userId: string) {
@@ -223,6 +240,15 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
           </button>
           <button
             type="button"
+            onClick={() => setTab('assistant_coaches')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition ${
+              tab === 'assistant_coaches' ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-300 hover:text-white'
+            }`}
+          >
+            <Users className="w-3.5 h-3.5" /> Assistant Coaches ({assistantLinks.length})
+          </button>
+          <button
+            type="button"
             onClick={() => setTab('sponsors')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition ${
               tab === 'sponsors' ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-300 hover:text-white'
@@ -256,6 +282,12 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
           <SuperAdminIndependentCoachesTab
             independentCoaches={independentCoaches}
             onTogglePro={toggleAthletePro}
+          />
+        )}
+        {tab === 'assistant_coaches' && (
+          <SuperAdminAssistantCoachesTab
+            assistantLinks={assistantLinks}
+            onDelink={delinkAssistantFromSuperAdmin}
           />
         )}
         {tab === 'sponsors' && <SuperAdminSponsorsTab />}
