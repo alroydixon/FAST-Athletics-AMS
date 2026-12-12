@@ -47,6 +47,8 @@ export default function CoachTrackBuilderTab({
   const [newRest, setNewRest] = useState("4 min");
 
   const [previewAthleteId, setPreviewAthleteId] = useState(visibleAthletes[0]?.id || "");
+  const [assignAll, setAssignAll] = useState(true);
+  const [selectedAthleteIds, setSelectedAthleteIds] = useState<string[]>([]);
   const [historyDateFilter, setHistoryDateFilter] = useState("");
   const [programs, setPrograms] = useState<any[]>([]);
   const [completions, setCompletions] = useState<any[]>([]);
@@ -105,6 +107,10 @@ export default function CoachTrackBuilderTab({
   async function saveDailyProgram(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim() || sets.length === 0) return;
+    if (!assignAll && selectedAthleteIds.length === 0) {
+      setMsg("Select at least 1 athlete or switch back to Entire Squad.");
+      return;
+    }
     setSaving(true);
     setMsg("");
 
@@ -115,6 +121,7 @@ export default function CoachTrackBuilderTab({
       focus,
       warmup_notes: warmupNotes.trim() || null,
       sets,
+      target_athlete_ids: assignAll ? null : selectedAthleteIds,
     });
 
     setSaving(false);
@@ -131,6 +138,13 @@ export default function CoachTrackBuilderTab({
     setFocus(prog.focus || "Max Velocity");
     setWarmupNotes(prog.warmup_notes || "");
     setSets(Array.isArray(prog.sets) ? prog.sets : []);
+    if (Array.isArray(prog.target_athlete_ids) && prog.target_athlete_ids.length > 0) {
+      setAssignAll(false);
+      setSelectedAthleteIds(prog.target_athlete_ids);
+    } else {
+      setAssignAll(true);
+      setSelectedAthleteIds([]);
+    }
     setSessionDate(todayStr);
     setMsg(`Loaded "${prog.title}" into today's builder — edit and click Save & Publish.`);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -282,6 +296,55 @@ export default function CoachTrackBuilderTab({
           )
         ),
 
+        React.createElement("div", { className: "bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5" },
+          React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" },
+            React.createElement("span", { className: "font-bold text-slate-200" }, "Assign Session To"),
+            React.createElement("div", { className: "inline-flex gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800" },
+              React.createElement("button", {
+                type: "button",
+                onClick: () => setAssignAll(true),
+                className: `px-2.5 py-1 rounded-md font-bold ${assignAll ? "bg-emerald-500 text-slate-950" : "text-slate-400 hover:text-white"}`
+              }, `Entire Squad (${visibleAthletes.length})`),
+              React.createElement("button", {
+                type: "button",
+                onClick: () => setAssignAll(false),
+                className: `px-2.5 py-1 rounded-md font-bold ${!assignAll ? "bg-amber-400 text-slate-950" : "text-slate-400 hover:text-white"}`
+              }, `Specific Athletes (${selectedAthleteIds.length})`)
+            )
+          ),
+          !assignAll && React.createElement("div", { className: "space-y-2 pt-1" },
+            React.createElement("div", { className: "flex items-center gap-2 text-[11px]" },
+              React.createElement("button", {
+                type: "button",
+                onClick: () => setSelectedAthleteIds(visibleAthletes.map((a) => a.id)),
+                className: "text-emerald-400 hover:underline font-semibold"
+              }, "Select All"),
+              React.createElement("span", { className: "text-slate-600" }, "•"),
+              React.createElement("button", {
+                type: "button",
+                onClick: () => setSelectedAthleteIds([]),
+                className: "text-slate-400 hover:underline"
+              }, "Clear")
+            ),
+            React.createElement("div", { className: "flex flex-wrap gap-1.5 max-h-32 overflow-y-auto" },
+              visibleAthletes.map((a) => {
+                const picked = selectedAthleteIds.includes(a.id);
+                return React.createElement("button", {
+                  key: a.id,
+                  type: "button",
+                  onClick: () => {
+                    setSelectedAthleteIds((prev) =>
+                      prev.includes(a.id) ? prev.filter((id) => id !== a.id) : [...prev, a.id]
+                    );
+                    setPreviewAthleteId(a.id);
+                  },
+                  className: `px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition ${picked ? "bg-amber-400/20 border-amber-400 text-amber-200" : "bg-slate-900 border-slate-800 text-slate-400 hover:text-white"}`
+                }, picked ? `✓ ${a.full_name}` : a.full_name);
+              })
+            )
+          )
+        ),
+
         msg && React.createElement("p", { className: "text-emerald-400 font-semibold" }, msg),
 
         React.createElement("button", {
@@ -361,6 +424,11 @@ export default function CoachTrackBuilderTab({
                     React.createElement("span", { className: "px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-sky-300 font-mono font-bold" }, p.session_date),
                     React.createElement("strong", { className: "text-sm text-white" }, p.title),
                     React.createElement("span", { className: "px-2 py-0.5 rounded bg-slate-800 text-emerald-300 font-semibold" }, p.focus),
+                    React.createElement("span", { className: "px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 font-semibold" },
+                      Array.isArray(p.target_athlete_ids) && p.target_athlete_ids.length > 0
+                        ? `Assigned: ${p.target_athlete_ids.map((id: string) => visibleAthletes.find((a) => a.id === id)?.full_name || "Athlete").join(", ")}`
+                        : "Assigned: Entire Squad"
+                    ),
                     React.createElement("span", { className: "inline-flex items-center gap-1 text-[11px] text-amber-300 font-mono" },
                       React.createElement(Users, { className: "w-3 h-3" }),
                       `${compCount} completed`
