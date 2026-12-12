@@ -81,7 +81,7 @@ export default function CoachProLockCard({
       ),
       React.createElement("h3", { className: "text-base font-bold text-white" }, `${featureName} Requires Pro Coach`),
       React.createElement("p", { className: "text-slate-300 leading-relaxed" },
-        `Your ${FREE_TRIAL_DAYS}-day free trial of APE Scoring, Force Lab, S & C, Season Plan, Meets, Records, Relays, and Reports has ended. All your squad data is safely stored—upgrade to Coach Squad (R799/mo • up to 10 athletes) or Coach Pro (R999/mo • up to 20 athletes) to unlock full access, or continue using your Squad & Wellness tabs free forever.`
+        `Your ${FREE_TRIAL_DAYS}-day free trial of APE Scoring, Force Lab, S & C, Season Plan, Meets, Records, Relays, and Reports has ended. All your squad data is safely stored—upgrade to Coach Starter (R375/mo • 5–15 seats), Coach Squad (R975/mo • 15–25 seats), or Coach Pro (R1,650/mo • 30–50 seats) to unlock full access, or continue using your Squad & Wellness tabs free forever.`
       )
     ),
     React.createElement("div", { className: "grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 max-w-sm mx-auto" },
@@ -124,7 +124,7 @@ export default function CoachProLockCard({
         className: "inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition"
       },
         React.createElement(Crown, { className: "w-4 h-4" }),
-        loading ? "Connecting to Payfast..." : `Upgrade ${tier === "coach_pro" ? "Coach Pro" : "Coach Squad"} (${cycle === "annual" ? (tier === "coach_pro" ? "R9,990/yr" : "R7,990/yr") : (tier === "coach_pro" ? "R999/mo" : "R799/mo")})`
+        loading ? "Connecting to Payfast..." : `Subscribe to ${activePlan.name} (${totalSeats} Seats) — R${totalPrice.toLocaleString()}/${cycle === "annual" ? "yr" : "mo"}`
       ),
       React.createElement("button", {
         type: "button",
