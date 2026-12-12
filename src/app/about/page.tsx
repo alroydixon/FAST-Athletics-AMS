@@ -2,6 +2,7 @@ import Link from 'next/link';
 import PublicHeroIntro from '@/components/PublicHeroIntro';
 import PublicLandingDetails from '@/components/PublicLandingDetails';
 import PublicDeviceShowcase from '@/components/PublicDeviceShowcase';
+import PublicHowItWorksSection from '@/components/PublicHowItWorksSection';
 import FastAthleticsLogo from '@/components/FastAthleticsLogo';
 import ThemeToggle from '@/components/ThemeToggle';
 import { LogIn } from 'lucide-react';
@@ -16,6 +17,9 @@ export default function PublicLandingPage() {
 
           <div className="flex items-center gap-2.5 text-xs">
             <ThemeToggle />
+            <a href="#how-it-works" className="hidden md:inline text-slate-300 hover:text-white font-medium">
+              How It Works
+            </a>
             <a href="#packages" className="hidden sm:inline text-slate-300 hover:text-white font-medium">
               School &amp; Club Packages
             </a>
@@ -36,6 +40,9 @@ export default function PublicLandingPage() {
 
       {/* Animated Multi-Device Preview */}
       <PublicDeviceShowcase />
+
+      {/* Animated 3-Step How It Works */}
+      <PublicHowItWorksSection />
 
       {/* Value Strip, Program Tiers & Demo CTA */}
       <PublicLandingDetails />
