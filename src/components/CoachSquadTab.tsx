@@ -7,7 +7,7 @@ import CoachAthleteModal from './CoachAthleteModal';
 import AthletePassportModal from './AthletePassportModal';
 import { UserPlus, Search, HeartPulse, Activity, Users } from 'lucide-react';
 
-type ReadinessTier = 'green' | 'amber' | 'red';
+type ReadinessTier = 'green' | 'amber' | 'red' | 'unlogged';
 
 export default function CoachSquadTab({
   coachId,
@@ -151,6 +151,9 @@ export default function CoachSquadTab({
       if (search.trim() && !a.full_name.toLowerCase().includes(search.trim().toLowerCase())) return false;
       if (!showHidden && readinessFilter) {
         const latest = wellness.find((w) => w.athlete_id === a.id);
+        if (readinessFilter === 'unlogged') {
+          return !latest?.composite_score;
+        }
         if (!latest?.composite_score) return false;
         const s = Number(latest.composite_score);
         if (readinessFilter === 'green' && s < 40) return false;
@@ -245,7 +248,26 @@ export default function CoachSquadTab({
               <strong className="text-2xl text-white font-mono block mt-1.5">{activeAthletes.length}</strong>
             </div>
             <span className="text-[11px] text-slate-400 mt-2">
-              {athleteCap !== null ? `Seats: ${activeAthletes.length} / ${athleteCap} (${coachProfile?.is_pro ? (coachProfile?.subscription_tier === "coach_pro" ? "Pro" : coachProfile?.subscription_tier === "coach_squad" ? "Squad" : "Starter") : "Starter Trial"})` : `${activeAthletes.length - readinessSummary.checkedIn} awaiting check-in`}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+              {athleteCap !== null && (
+                <span>
+                  {`Seats: ${activeAthletes.length} / ${athleteCap} (${coachProfile?.is_pro ? (coachProfile?.subscription_tier === "coach_pro" ? "Pro" : coachProfile?.subscription_tier === "coach_squad" ? "Squad" : "Starter") : "Starter Trial"})`}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => handleToggleTier("unlogged")}
+                className={`font-semibold underline-offset-2 transition ${
+                  readinessFilter === "unlogged"
+                    ? "text-amber-300 underline"
+                    : "text-slate-300 hover:text-amber-300 hover:underline"
+                }`}
+              >
+                {readinessFilter === "unlogged"
+                  ? `Showing ${activeAthletes.length - readinessSummary.checkedIn} awaiting check-in (Clear)`
+                  : `${activeAthletes.length - readinessSummary.checkedIn} awaiting check-in`}
+              </button>
+            </div>
             </span>
           </div>
         </div>
