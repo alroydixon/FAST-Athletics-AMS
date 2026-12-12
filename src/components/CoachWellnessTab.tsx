@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { getReadinessStatus } from '@/lib/biomechanics';
 import WellnessDetailModal from './WellnessDetailModal';
-import { HeartPulse, CheckCircle2, Clock } from 'lucide-react';
+import { HeartPulse, CheckCircle2, Clock, MessageCircle, Copy, Check, Mail } from 'lucide-react';
 
 function getLocalTodayIso(): string {
   const now = new Date();
@@ -24,6 +24,7 @@ export default function CoachWellnessTab({
 }) {
   const [selectedWellnessAthlete, setSelectedWellnessAthlete] = useState<any | null>(null);
   const [showMissing, setShowMissing] = useState(true);
+  const [copiedMissing, setCopiedMissing] = useState(false);
 
   const todayIso = getLocalTodayIso();
   const activeAthletes = athletes.filter((a) => !a.is_archived);
@@ -35,6 +36,37 @@ export default function CoachWellnessTab({
   const pct = activeAthletes.length > 0 ? Math.round((completedCount / activeAthletes.length) * 100) : 0;
 
   const activeInjuries = (injuries || []).filter((inj) => inj.status !== 'Cleared');
+
+  function buildMissingWellnessMessage(): string {
+    const names = missingAthletes.map((a) => `• ${a.full_name}`).join("\n");
+    return [
+      `*FAST Athletics AMS • Daily Wellness Reminder (${todayIso})*`,
+      `${completedCount} of ${activeAthletes.length} athletes completed today (${pct}%).`,
+      "",
+      `*Still Outstanding (${missingAthletes.length}):*`,
+      names,
+      "",
+      "Please complete your 30-second wellness check-in on https://teamfast.co.za before training.",
+    ].join("\n");
+  }
+
+  function handleWhatsAppMissing() {
+    const msg = buildMissingWellnessMessage();
+    window.open("https://wa.me" + "/?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer");
+  }
+
+  function handleCopyMissing() {
+    navigator.clipboard.writeText(buildMissingWellnessMessage());
+    setCopiedMissing(true);
+    setTimeout(() => setCopiedMissing(false), 2500);
+  }
+
+  function handleEmailMissing() {
+    const emails = missingAthletes.map((a) => a.email).filter(Boolean).join(",");
+    const subject = `FAST Athletics AMS — Daily Wellness Check-In Reminder (${todayIso})`;
+    const body = buildMissingWellnessMessage().replace(/\*/g, "");
+    window.location.href = `mailto:${encodeURIComponent(emails)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
 
   return (
     <div className="space-y-6 text-xs">
@@ -57,14 +89,40 @@ export default function CoachWellnessTab({
           </div>
 
           {missingAthletes.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setShowMissing(!showMissing)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-950/50 border border-amber-500/40 text-amber-300 font-semibold hover:bg-amber-950/80 transition"
-            >
-              <Clock className="w-3.5 h-3.5" />
-              {showMissing ? 'Hide Missing List' : `Show Missing List (${missingAthletes.length})`}
-            </button>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleWhatsAppMissing}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-bold transition"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                WhatsApp
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyMissing}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold transition"
+              >
+                {copiedMissing ? <Check className="w-3.5 h-3.5 text-amber-300" /> : <Copy className="w-3.5 h-3.5 text-amber-300" />}
+                {copiedMissing ? 'Copied!' : 'Copy'}
+              </button>
+              <button
+                type="button"
+                onClick={handleEmailMissing}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 font-bold transition"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                Email
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowMissing(!showMissing)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-950/50 border border-amber-500/40 text-amber-300 font-semibold hover:bg-amber-950/80 transition"
+              >
+                <Clock className="w-3.5 h-3.5" />
+                {showMissing ? 'Hide Missing List' : `Show Missing List (${missingAthletes.length})`}
+              </button>
+            </div>
           )}
         </div>
 
