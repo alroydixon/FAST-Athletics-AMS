@@ -30,7 +30,6 @@ export default function PublicDeviceShowcase() {
     React.createElement("div", { className: "flex flex-col sm:flex-row sm:items-center justify-between gap-3" },
       React.createElement("div", null,
         React.createElement("span", { className: "text-[11px] font-bold uppercase tracking-wider text-emerald-400" }, "Live Multi-Device Platform Preview"),
-        React.createElement("h2", { className: "text-xl sm:text-2xl font-extrabold text-white mt-0.5" }, "Built for the Coach's Laptop & the Athlete's Phone")
       ),
       React.createElement("div", { className: "inline-flex flex-wrap gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800" },
         SCENES.map((s) =>
