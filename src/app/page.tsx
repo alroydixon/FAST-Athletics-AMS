@@ -115,7 +115,7 @@ function AuthForm() {
       <div className="max-w-md w-full bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6">
         <div className="text-center space-y-2">
           <FastAthleticsLogo size="md" stacked />
-          <p className="text-xs text-slate-400">Invite-Only Performance, Wellness &amp; Medical Hub</p>
+          <p className="text-xs text-slate-400">Performance, Wellness &amp; Medical Hub</p>
         </div>
 
         <div className="grid grid-cols-2 bg-slate-800 p-1 rounded-lg text-sm font-medium">
