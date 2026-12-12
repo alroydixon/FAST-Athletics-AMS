@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Crown, Sparkles, Mail } from 'lucide-react';
+import { Crown, Sparkles, Mail, MessageCircle } from 'lucide-react';
 
 export default function PublicSoloAndDemoSection() {
   const demoMailto = `mailto:info@teamfast.co.za?subject=${encodeURIComponent(
