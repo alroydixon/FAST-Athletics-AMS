@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import AthleteSessionHistory from './AthleteSessionHistory';
+import AthleteAssignedTrackCard from './AthleteAssignedTrackCard';
 import { Plus, Trash2 } from 'lucide-react';
 
 interface RunRow {
@@ -108,6 +109,7 @@ export default function AthleteTrainingTab({
 
   return (
     <div className="space-y-6">
+      <AthleteAssignedTrackCard athleteId={athleteId} races={races} onCompleted={onSaved} />
       <form onSubmit={saveSession} className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
         <div className="flex flex-wrap justify-between items-center gap-2">
           <h3 className="font-bold text-sm text-emerald-400">Log Training Session, Volume &amp; RPE Load</h3>

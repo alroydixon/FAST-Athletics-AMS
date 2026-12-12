@@ -13,6 +13,7 @@ import CoachMeetsTab from '@/components/CoachMeetsTab';
 import CoachRecordsTab from '@/components/CoachRecordsTab';
 import CoachApeScoreTab from '@/components/CoachApeScoreTab';
 import CoachScTab from '@/components/CoachScTab';
+import CoachTrackBuilderTab from '@/components/CoachTrackBuilderTab';
 import CoachRelayTab from '@/components/CoachRelayTab';
 import CoachImportExportTab from '@/components/CoachImportExportTab';
 import CoachReportsTab from '@/components/CoachReportsTab';
@@ -204,7 +205,9 @@ export default function CoachDashboard() {
         )}
         {tab === 'records' && (getIndependentCoachTrialStatus(coach, isAssistant).isTrialExpired ? <CoachProLockCard featureName="Event Records" coachId={coach.id} coachName={coach.full_name} coachEmail={coach.email} onGoToSquad={() => setTab('squad')} /> : <CoachRecordsTab athletes={athletes} races={races} discipline={coach.coaching_discipline} />)}
         {tab === 'ape' && (getIndependentCoachTrialStatus(coach, isAssistant).isTrialExpired ? <CoachProLockCard featureName="ASA / SASA APE Scoring" coachId={coach.id} coachName={coach.full_name} coachEmail={coach.email} onGoToSquad={() => setTab('squad')} /> : <CoachApeScoreTab athletes={activeAthletes} races={filteredRaces} discipline={coach.coaching_discipline} dateFrom={dateFrom} dateTo={dateTo} />)}
-        {tab === 'sc' && (getIndependentCoachTrialStatus(coach, isAssistant).isTrialExpired ? <CoachProLockCard featureName="S & C Prescription Engine" coachId={coach.id} coachName={coach.full_name} coachEmail={coach.email} onGoToSquad={() => setTab('squad')} /> : <CoachScTab coachId={effectiveCoachId} athletes={athletes} />)}
+        {tab === 'track_builder' && (getIndependentCoachTrialStatus(coach, isAssistant).isTrialExpired ? <CoachProLockCard featureName="Daily Track Training Builder" coachId={coach.id} coachName={coach.full_name} coachEmail={coach.email} onGoToSquad={() => setTab('squad')} /> : <CoachTrackBuilderTab coachId={effectiveCoachId} discipline={coach.coaching_discipline} athletes={athletes} races={races} />)}
+
+               {tab === 'sc' && (getIndependentCoachTrialStatus(coach, isAssistant).isTrialExpired ? <CoachProLockCard featureName="S & C Prescription Engine" coachId={coach.id} coachName={coach.full_name} coachEmail={coach.email} onGoToSquad={() => setTab('squad')} /> : <CoachScTab coachId={effectiveCoachId} athletes={athletes} />)}
              {tab === 'force' && (getIndependentCoachTrialStatus(coach, isAssistant).isTrialExpired ? <CoachProLockCard featureName="Force & Velocity Lab" coachId={coach.id} coachName={coach.full_name} coachEmail={coach.email} onGoToSquad={() => setTab('squad')} /> : 
        <CoachForcePredictorTab
          athletes={activeAthletes}
