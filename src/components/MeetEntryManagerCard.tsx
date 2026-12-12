@@ -148,6 +148,8 @@ export default function MeetEntryManagerCard({
           >
             <Mail className="w-3.5 h-3.5" /> Email
           </button>
+          <button type="button" onClick={shareEntryWhatsApp} className="inline-flex items-center gap-1 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-bold px-2.5 py-1.5 rounded-lg"><MessageCircle className="w-3.5 h-3.5" /> WhatsApp</button>
+          <button type="button" onClick={shareEntryEmail} className="inline-flex items-center gap-1 bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 font-bold px-2.5 py-1.5 rounded-lg"><Mail className="w-3.5 h-3.5" /> Email</button>
           <button type="button" onClick={copyEntrySheet} className="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-emerald-400 font-semibold px-2.5 py-1.5 rounded-lg">
             {copied ? <><Check className="w-3.5 h-3.5" /> Copied</> : <><Copy className="w-3.5 h-3.5" /> Copy Entry Sheet</>}
           </button>
