@@ -19,14 +19,14 @@ export default function PublicSoloAndDemoSection() {
               <Sparkles className="w-3 h-3" /> Independent Solo Athletes
             </span>
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-extrabold text-[10px]">
-              <Crown className="w-3 h-3" /> PRO OPTION • R79/MO
+              <Crown className="w-3 h-3" /> PRO OPTION • R99/MO (OR R990/YR)
             </span>
           </div>
           <h3 className="text-lg font-bold text-white">
             Coach Not on FAST Athletics AMS Yet? Train &amp; Track Solo.
           </h3>
           <p className="text-slate-300 leading-relaxed">
-            Start with a <strong>14-day full-access free trial</strong> of Race &amp; APE/WA Scoring, Training Logs, Fitness Tests, and Meet Day Countdowns (plus permanent free Daily Wellness check-ins), or upgrade anytime to <strong>Pro Independent Athlete (R99/mo)</strong> for a 100% ad-free experience, <strong>Force Lab Biomechanics</strong>, and the <strong>Body-Mass &ldquo;What-If&rdquo; Sprint Simulator</strong>.
+            Start with a <strong>14-day full-access free trial</strong> of Race &amp; APE/WA Scoring, Training Logs, Fitness Tests, and Meet Day Countdowns (plus permanent free Daily Wellness check-ins), or upgrade anytime to <strong>Pro Independent Athlete (R99/mo or R990/yr)</strong> for a 100% ad-free experience, <strong>Force Lab Biomechanics</strong>, and the <strong>Body-Mass &ldquo;What-If&rdquo; Sprint Simulator</strong>.
           </p>
         </div>
 
@@ -41,10 +41,10 @@ export default function PublicSoloAndDemoSection() {
       <div className="bg-gradient-to-r from-slate-900 via-emerald-950/30 to-slate-900 border border-emerald-500/30 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <h3 className="text-base sm:text-lg font-bold text-white">
-            Ready to onboard your school or athletics club?
+            School & Club Program Manager — Custom Pricing
           </h3>
           <p className="text-slate-300">
-            Book a 15-minute live walkthrough with the <strong>FAST Athletics AMS</strong> team.
+            Multi-discipline oversight across Sprints, Distance, Jumps & Throws with full Medical Hub, Assistant Coaches, and custom roster capacity. Book a 15-minute live walkthrough with the <strong>FAST Athletics AMS</strong> team.
           </p>
         </div>
 
