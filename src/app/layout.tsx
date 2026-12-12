@@ -13,7 +13,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('fast-ams-theme')==='light')document.documentElement.classList.add('light-mode')}catch(e){}" }} />
+      </head>
       <body className="bg-slate-950 text-white antialiased">
         <SuspensionGuard />
         {children}

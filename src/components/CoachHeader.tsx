@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import FastAthleticsLogo from './FastAthleticsLogo';
+import ThemeToggle from './ThemeToggle';
 import { DISCIPLINE_OPTIONS } from '@/lib/disciplines';
 import SuperAdminKeysModal from './SuperAdminKeysModal';
 import CoachAssistantStaffModal from './CoachAssistantStaffModal';
@@ -54,9 +55,9 @@ export default function CoachHeader({
         <div className="max-w-6xl mx-auto px-4 py-3.5 space-y-3">
           <div className="flex items-center justify-between pb-2.5 border-b border-slate-800/80">
             <FastAthleticsLogo size="sm" />
-            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border bg-emerald-500/10 border-emerald-500/30 text-emerald-300">
+            <div className="flex items-center gap-2"><span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border bg-emerald-500/10 border-emerald-500/30 text-emerald-300">
               {isAssistant ? "Assistant Coach Portal" : `Coach Portal • ${disciplineMeta.label}`}
-            </span>
+            </span><ThemeToggle /></div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">

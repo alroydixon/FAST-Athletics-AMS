@@ -3,6 +3,7 @@ import PublicHeroIntro from '@/components/PublicHeroIntro';
 import PublicLandingDetails from '@/components/PublicLandingDetails';
 import PublicDeviceShowcase from '@/components/PublicDeviceShowcase';
 import FastAthleticsLogo from '@/components/FastAthleticsLogo';
+import ThemeToggle from '@/components/ThemeToggle';
 import { LogIn } from 'lucide-react';
 
 export default function PublicLandingPage() {
@@ -13,7 +14,8 @@ export default function PublicLandingPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
           <FastAthleticsLogo size="sm" />
 
-          <div className="flex items-center gap-3 text-xs">
+          <div className="flex items-center gap-2.5 text-xs">
+            <ThemeToggle />
             <a href="#packages" className="hidden sm:inline text-slate-300 hover:text-white font-medium">
               School &amp; Club Packages
             </a>

@@ -59,3 +59,90 @@ body {
     display: none !important;
   }
 }
+
+/* High-contrast trackside Daylight Mode */
+html.light-mode,
+html.light-mode body {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+html.light-mode .bg-slate-950,
+html.light-mode .bg-slate-950\/90,
+html.light-mode .bg-slate-950\/80 {
+  background-color: #f8fafc !important;
+}
+
+html.light-mode .bg-slate-900,
+html.light-mode .bg-slate-900\/90,
+html.light-mode .bg-slate-900\/80,
+html.light-mode .bg-slate-900\/70 {
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+html.light-mode .bg-slate-800,
+html.light-mode .bg-slate-800\/90,
+html.light-mode .bg-slate-800\/80 {
+  background-color: #e2e8f0 !important;
+}
+
+html.light-mode .hover\:bg-slate-700:hover,
+html.light-mode .hover\:bg-slate-800:hover {
+  background-color: #cbd5e1 !important;
+}
+
+html.light-mode .border-slate-800,
+html.light-mode .border-slate-800\/80,
+html.light-mode .border-slate-700,
+html.light-mode .border-slate-700\/80,
+html.light-mode .divide-slate-800 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #cbd5e1 !important;
+}
+
+html.light-mode .text-white {
+  color: #0f172a !important;
+}
+
+html.light-mode .text-slate-200,
+html.light-mode .text-slate-300 {
+  color: #1e293b !important;
+}
+
+html.light-mode .text-slate-400,
+html.light-mode .text-slate-500 {
+  color: #475569 !important;
+}
+
+html.light-mode .text-emerald-400,
+html.light-mode .text-emerald-300 {
+  color: #047857 !important;
+}
+
+html.light-mode .text-amber-400,
+html.light-mode .text-amber-300 {
+  color: #b45309 !important;
+}
+
+html.light-mode .text-sky-400,
+html.light-mode .text-sky-300 {
+  color: #0369a1 !important;
+}
+
+html.light-mode .text-rose-400,
+html.light-mode .text-rose-300 {
+  color: #be123c !important;
+}
+
+/* Preserve dark ink on bright emerald/amber active buttons */
+html.light-mode .text-slate-950 {
+  color: #020617 !important;
+}
+
+html.light-mode input,
+html.light-mode select,
+html.light-mode textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
