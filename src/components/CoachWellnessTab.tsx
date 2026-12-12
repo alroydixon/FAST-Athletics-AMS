@@ -46,7 +46,7 @@ export default function CoachWellnessTab({
       `*Still Outstanding (${missingAthletes.length}):*`,
       names,
       "",
-      "Please complete your 30-second wellness check-in on https://teamfast.co.za before training.",
+      "Please complete your 30-second wellness check-in in your athlete portal on https://ams.teamfast.co.za before training.",
     ].join("\n");
   }
 
