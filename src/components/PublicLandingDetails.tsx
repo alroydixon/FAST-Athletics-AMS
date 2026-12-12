@@ -14,8 +14,8 @@ export default function PublicLandingDetails() {
       desc: "Includes 5 athlete seats + 1 Medical Staff seat (+R75/mo per extra athlete seat, up to 15).",
       bullets: [
         "1 Medical Staff Seat + 14-Day Pro Trial",
-        "Live Readiness Triage & Wellness Logs",
-        "Meet Records, APE Scoring & Reports",
+        "Daily Track & S&C Builders + Readiness Triage",
+        "APE Scoring + WhatsApp/Email/PDF Reports",
       ],
       footer: "Extra seats: +R75/mo (max 15)",
       footerClass: "text-emerald-300",
@@ -29,7 +29,7 @@ export default function PublicLandingDetails() {
       desc: "Includes 15 athlete seats + 1 Assistant & 2 Medical Staff (+R65/mo per extra seat, up to 25).",
       bullets: [
         "Everything in Starter + 15 Base Seats",
-        "S&C Prescription Engine & Season Blocks",
+        "Athlete-Specific Track & S&C Assignments",
         "1 Assistant + 2 Medical Staff Seats",
       ],
       footer: "Extra seats: +R65/mo (max 25)",
@@ -44,7 +44,7 @@ export default function PublicLandingDetails() {
       desc: "Includes 30 athlete seats + 2 Assistants & 3 Medical Staff (+R55/mo per extra seat, up to 50).",
       bullets: [
         "30 Base Seats + 2 Assistants & 3 Medical Staff",
-        "Force Lab Power/Velocity & Relay Optimizer",
+        "Force Lab Power/Velocity & Entry Sheet Share",
         "Full Medical & Rehab Hub + Priority Support",
       ],
       footer: "Extra seats: +R55/mo (max 50)",
@@ -55,19 +55,19 @@ export default function PublicLandingDetails() {
   return React.createElement("div", { id: "packages", className: "max-w-6xl mx-auto px-4 sm:px-8 pb-16 space-y-12 text-xs" },
     React.createElement("div", { className: "bg-slate-900/70 border border-slate-800 rounded-2xl p-6 grid grid-cols-1 md:grid-cols-3 gap-6" },
       React.createElement("div", { className: "space-y-1.5" },
-        React.createElement("span", { className: "text-[11px] font-bold uppercase tracking-wider text-emerald-400" }, "01 • All 4 Track & Field Disciplines"),
-        React.createElement("h3", { className: "text-base font-bold text-white" }, "Built for Every Event Group"),
-        React.createElement("p", { className: "text-slate-400 leading-relaxed" }, "Tailored views for Sprints & Hurdles, Middle & Long Distance, Jumps, and Throws—with automatic PB & Season Best tracking, individualized S&C plans, and 1-click CSV / Excel historical import.")
+        React.createElement("span", { className: "text-[11px] font-bold uppercase tracking-wider text-emerald-400" }, "01 • Daily Track & S&C Builders"),
+        React.createElement("h3", { className: "text-base font-bold text-white" }, "Auto-Calibrated Workouts & Target Splits"),
+        React.createElement("p", { className: "text-slate-400 leading-relaxed" }, "Build daily track sessions and S&C blocks assigned to your entire squad or specific event groups—automatically calculating target rep splits from athlete PBs and calibrated gym weights, with a private date-searchable coach archive.")
       ),
       React.createElement("div", { className: "space-y-1.5" },
-        React.createElement("span", { className: "text-[11px] font-bold uppercase tracking-wider text-amber-400" }, "02 • Instant Team & Relay Selection"),
-        React.createElement("h3", { className: "text-base font-bold text-white" }, "ASA / SASA APE & WA Points"),
-        React.createElement("p", { className: "text-slate-400 leading-relaxed" }, "Eliminate manual spreadsheet lookups before league and inter-schools meets. Ranks athletes automatically by combined top-2 event APE points across Primary (U7-U13), High School (U14-U19), and Senior categories.")
+        React.createElement("span", { className: "text-[11px] font-bold uppercase tracking-wider text-amber-400" }, "02 • ASA/SASA APE & 1-Click Sharing"),
+        React.createElement("h3", { className: "text-base font-bold text-white" }, "Auto-Ranked Selection & WhatsApp Reports"),
+        React.createElement("p", { className: "text-slate-400 leading-relaxed" }, "Rank athletes by combined top-2 event APE points & Last-5 Rolling APE Index across Primary (U7-U13), High School (U14-U19), and Senior categories—then share Competition Entry Sheets, Daily Reports, and Wellness Reminders via WhatsApp, Email, or PDF in one click.")
       ),
       React.createElement("div", { className: "space-y-1.5" },
-        React.createElement("span", { className: "text-[11px] font-bold uppercase tracking-wider text-rose-400" }, "03 • Closed-Loop Medical & Load"),
-        React.createElement("h3", { className: "text-base font-bold text-white" }, "Protect Developing Athletes"),
-        React.createElement("p", { className: "text-slate-400 leading-relaxed" }, "Sports Physicians, Physiotherapists, Biokineticists, and Coaches share a live 5-stage Return-to-Play protocol, daily wellness alerts, and adolescent growth-spurt monitoring.")
+        React.createElement("span", { className: "text-[11px] font-bold uppercase tracking-wider text-rose-400" }, "03 • Readiness Triage & Trackside UI"),
+        React.createElement("h3", { className: "text-base font-bold text-white" }, "Live Wellness, Medical RTP & Daylight Mode"),
+        React.createElement("p", { className: "text-slate-400 leading-relaxed" }, "Interactive Readiness Breakdown triage, 5-stage Return-to-Play medical clearance synced between Physios and Coaches, Athlete Passport PDFs, and a 1-click Daylight / Dark Mode switch engineered for bright trackside sunlight.")
       )
     ),
 
