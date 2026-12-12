@@ -30,7 +30,12 @@ export default function MedicalHubTab({
   const [saving, setSaving] = useState(false);
   const [copiedMedInvite, setCopiedMedInvite] = useState(false);
 
-  function copyMedicalInvite() {
+  async function copyMedicalInvite() {
+    const { data: medOk } = await supabase.rpc('check_medical_staff_seat_available', { p_head_coach_id: coachId });
+    if (medOk === false) {
+      alert("Medical Staff seat limit reached for your plan (Coach Starter: 1, Coach Squad: 2, Coach Pro: 3). Upgrade your plan to add more medical staff.");
+      return;
+    }
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://teamfast.co.za';
     const url = `${origin}/?role=medical&coach=${encodeURIComponent(coachId)}`;
     navigator.clipboard.writeText(url);
