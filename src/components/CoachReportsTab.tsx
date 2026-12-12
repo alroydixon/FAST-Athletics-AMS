@@ -3,7 +3,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import { formatMark, isFieldDiscipline } from "@/lib/disciplines";
 import { calculateApePoints } from "@/lib/apeScoring";
 import { calculatePower, getReadinessStatus } from "@/lib/biomechanics";
-import { FileText, Trophy, Dumbbell, Activity, HeartPulse, Printer, Calendar } from "lucide-react";
+import { FileText, Trophy, Dumbbell, Activity, HeartPulse, Printer, Calendar, MessageCircle, Copy, Check, Mail } from "lucide-react";
 
 type ReportCategory = "competition" | "training" | "fitness" | "wellness";
 
@@ -28,6 +28,7 @@ export default function CoachReportsTab({
 }) {
   const [category, setCategory] = useState<ReportCategory>("competition");
   const [selectedDate, setSelectedDate] = useState<string>("");
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
   const availableDates = useMemo(() => {
     const raw =
@@ -78,6 +79,64 @@ export default function CoachReportsTab({
   ];
 
   const activeTitle = CAT_META.find((c) => c.id === category)?.label || "Squad Report";
+
+  function buildReportSummaryText(): string {
+    const lines: string[] = [
+      `*${clubName} • Coach ${coachName}*`,
+      `*${activeTitle} Report — ${selectedDate || "All Dates"}*`,
+      `Logged: ${loggedCount} of ${athletes.length} Athletes`,
+      "",
+    ];
+
+    athleteCards.forEach(({ athlete, items }) => {
+      if (items.length === 0) return;
+      lines.push(`• *${athlete.full_name}*`);
+      items.forEach((it: any) => {
+        if (category === "competition") {
+          const evDisc = isFieldDiscipline(it.event) ? "jumps" : discipline;
+          const ape = calculateApePoints(athlete.gender, athlete.age, athlete.grade, it.event, Number(it.time_seconds));
+          lines.push(`   - ${it.event}: ${formatMark(Number(it.time_seconds), evDisc)}${it.wind_ms != null ? ` (${it.wind_ms} m/s)` : ""}${ape ? ` • ${ape.points} pts (${ape.standardBadge})` : ""}`);
+        } else if (category === "training") {
+          const vol = (it.training_runs || []).reduce((acc: number, r: any) => acc + Number(r.distance_m || 0), 0);
+          lines.push(`   - ${it.session_title || it.session_type || "Training Session"} (Vol: ${vol}m${it.rpe ? `, RPE ${it.rpe}/10` : ""})`);
+        } else if (category === "fitness") {
+          const pwr = calculatePower(Number(it.body_weight_kg), it.pushups_1min_reps || 0, it.situps_1min_reps || 0, it.squat_jumps_1min_reps || 0);
+          const bits = [
+            it.sprint_20m_sec ? `20m: ${it.sprint_20m_sec}s` : "",
+            it.sprint_40m_sec ? `40m: ${it.sprint_40m_sec}s` : "",
+            it.sprint_60m_sec ? `60m: ${it.sprint_60m_sec}s` : "",
+            pwr ? `Power: ${pwr.totalW}W (${pwr.totalWPerKg} W/kg)` : "",
+          ].filter(Boolean);
+          lines.push(`   - ${bits.join(" • ") || "Fitness Test Logged"}`);
+        } else {
+          const score = Number(it.composite_score || 0);
+          const info = getReadinessStatus(Math.round(score));
+          lines.push(`   - Readiness: ${score}/50 (${info.label})${it.sleep_hours != null ? ` • Sleep: ${it.sleep_hours}h` : ""}`);
+        }
+      });
+    });
+
+    if (loggedCount === 0) lines.push("No entries logged for this date.");
+    lines.push("", "Sent via FAST Athletics AMS (ams.teamfast.co.za)");
+    return lines.join("\n");
+  }
+
+  function handleShareWhatsApp() {
+    const text = buildReportSummaryText();
+    window.open(`https://wa.me{encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+  }
+
+  function handleCopySummary() {
+    navigator.clipboard.writeText(buildReportSummaryText());
+    setCopiedSummary(true);
+    setTimeout(() => setCopiedSummary(false), 2500);
+  }
+
+  function handleShareEmail() {
+    const subject = `${clubName} — ${activeTitle} Report (${selectedDate || "Summary"})`;
+    const body = buildReportSummaryText().replace(/\*/g, "");
+    window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
 
   return React.createElement("div", { className: "space-y-4 text-xs" },
     React.createElement("div", { className: "no-print bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3" },
