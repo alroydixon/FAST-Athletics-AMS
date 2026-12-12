@@ -1,14 +1,14 @@
 "use client";
 import React, { useState } from "react";
-import { Search, Users } from "lucide-react";
+import { Search, Users, Stethoscope, UserPlus } from "lucide-react";
 
 type CoachTierOption = "free" | "coach_starter" | "coach_squad" | "coach_pro";
 
-const TIER_PILLS: { id: CoachTierOption; label: string; defaultSeats: number; maxSeats: number; activeClass: string }[] = [
-  { id: "free", label: "Free Tier", defaultSeats: 5, maxSeats: 5, activeClass: "bg-slate-600 text-white" },
-  { id: "coach_starter", label: "Starter (R375)", defaultSeats: 5, maxSeats: 15, activeClass: "bg-sky-400 text-slate-950" },
-  { id: "coach_squad", label: "Squad (R975)", defaultSeats: 15, maxSeats: 25, activeClass: "bg-emerald-400 text-slate-950" },
-  { id: "coach_pro", label: "Pro (R1,650)", defaultSeats: 30, maxSeats: 50, activeClass: "bg-amber-400 text-slate-950" },
+const TIER_PILLS: { id: CoachTierOption; label: string; defaultSeats: number; maxSeats: number; medSeats: number; asstSeats: number; activeClass: string }[] = [
+  { id: "free", label: "Free Tier", defaultSeats: 5, maxSeats: 5, medSeats: 0, asstSeats: 0, activeClass: "bg-slate-600 text-white" },
+  { id: "coach_starter", label: "Starter (R375)", defaultSeats: 5, maxSeats: 15, medSeats: 1, asstSeats: 0, activeClass: "bg-sky-400 text-slate-950" },
+  { id: "coach_squad", label: "Squad (R975)", defaultSeats: 15, maxSeats: 25, medSeats: 2, asstSeats: 1, activeClass: "bg-emerald-400 text-slate-950" },
+  { id: "coach_pro", label: "Pro (R1,650)", defaultSeats: 30, maxSeats: 50, medSeats: 3, asstSeats: 2, activeClass: "bg-amber-400 text-slate-950" },
 ];
 
 export default function SuperAdminIndependentCoachesTab({
@@ -104,7 +104,15 @@ export default function SuperAdminIndependentCoachesTab({
                   ),
                   React.createElement("span", { className: "text-[10px] px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300 font-mono inline-flex items-center gap-1" },
                     React.createElement(Users, { className: "w-3 h-3 text-sky-400" }),
-                    `${currentSeats} Seats`
+                    `${currentSeats} Athletes`
+                  ),
+                  React.createElement("span", { className: "text-[10px] px-2 py-0.5 rounded bg-slate-900 border border-rose-500/30 text-rose-300 font-mono inline-flex items-center gap-1" },
+                    React.createElement(Stethoscope, { className: "w-3 h-3 text-rose-400" }),
+                    `${tierMeta.medSeats} Med Staff`
+                  ),
+                  React.createElement("span", { className: "text-[10px] px-2 py-0.5 rounded bg-slate-900 border border-cyan-500/30 text-cyan-300 font-mono inline-flex items-center gap-1" },
+                    React.createElement(UserPlus, { className: "w-3 h-3 text-cyan-400" }),
+                    `${tierMeta.asstSeats} Asst`
                   )
                 ),
                 React.createElement("span", { className: "text-slate-400 block mt-0.5" }, c.email || "")
