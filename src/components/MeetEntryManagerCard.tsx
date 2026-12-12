@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { getEventsForDiscipline } from '@/lib/disciplines';
-import { MapPin, Calendar, Plus, Trash2, Copy, Check } from 'lucide-react';
+import { MapPin, Calendar, Plus, Trash2, Copy, Check, MessageCircle, Mail } from 'lucide-react';
 
 function getFedBadge(fed: string) {
   if (fed.includes('ASA')) return 'bg-amber-400/20 text-amber-300 border-amber-400/40';
@@ -73,6 +73,33 @@ export default function MeetEntryManagerCard({
     onSaved();
   }
 
+  function buildEntrySheetText() {
+    const lines = [
+      `*${meet.meet_name.toUpperCase()}* (${meet.federation})`,
+      `${meet.meet_date}${meet.venue ? ` • ${meet.venue}` : ''}`,
+      '',
+      ...entries.map((en) => {
+        const ath = athleteMap.get(en.athlete_id);
+        const name = ath ? `${ath.full_name} (${ath.grade || ''} ${ath.age ? `${ath.age}y` : ''})` : 'Athlete';
+        return `• ${name}: ${(en.events || []).join(', ')}${en.target_notes ? ` — [${en.target_notes}]` : ''}`;
+      }),
+      '',
+      'Sent via FAST Athletics AMS (ams.teamfast.co.za)',
+    ];
+    return lines.join('\n');
+  }
+
+  function shareEntryWhatsApp() {
+    const text = buildEntrySheetText();
+    window.open("https://wa.me" + "/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
+  }
+
+  function shareEntryEmail() {
+    const subject = `${meet.meet_name} — Competition Entry Sheet (${meet.meet_date})`;
+    const body = buildEntrySheetText().replace(/\*/g, "");
+    window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
   function copyEntrySheet() {
     const lines = [
       `🏆 *${meet.meet_name.toUpperCase()}* (${meet.federation})`,
@@ -106,7 +133,21 @@ export default function MeetEntryManagerCard({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={shareEntryWhatsApp}
+            className="inline-flex items-center gap-1 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-bold px-2.5 py-1.5 rounded-lg"
+          >
+            <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+          </button>
+          <button
+            type="button"
+            onClick={shareEntryEmail}
+            className="inline-flex items-center gap-1 bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 font-bold px-2.5 py-1.5 rounded-lg"
+          >
+            <Mail className="w-3.5 h-3.5" /> Email
+          </button>
           <button type="button" onClick={copyEntrySheet} className="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-emerald-400 font-semibold px-2.5 py-1.5 rounded-lg">
             {copied ? <><Check className="w-3.5 h-3.5" /> Copied</> : <><Copy className="w-3.5 h-3.5" /> Copy Entry Sheet</>}
           </button>

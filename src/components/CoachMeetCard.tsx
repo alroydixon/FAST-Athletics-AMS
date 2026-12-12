@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { Calendar, MapPin, Trash2, Copy, Check, UserPlus } from 'lucide-react';
+import { Calendar, MapPin, Trash2, Copy, Check, UserPlus, MessageCircle, Mail } from 'lucide-react';
 
 function normalizeEventsList(raw: any): string[] {
   if (Array.isArray(raw)) return raw.map((s) => String(s).trim()).filter(Boolean);
@@ -102,6 +102,34 @@ export default function CoachMeetCard({
     await supabase.from('meet_entries').delete().eq('meet_id', meet.id);
     await supabase.from('meets').delete().eq('id', meet.id);
     onChanged();
+  }
+
+  function buildEntrySheetText() {
+    const lines = [
+      `*${meet.meet_name}* (${meet.organization || 'Competition'}) — ${meet.meet_date}`,
+      meet.location ? `Venue: ${meet.location}` : '',
+      '',
+      ...meetEntries.map((ent, idx) => {
+        const ath = athletes.find((a) => a.id === ent.athlete_id);
+        const name = ath ? `${ath.full_name} (${ath.grade || ''})` : 'Athlete';
+        const evStr = normalizeEventsList(ent.events).join(', ');
+        return `${idx + 1}. ${name}: ${evStr}${ent.notes ? ` — ${ent.notes}` : ''}`;
+      }),
+      '',
+      'Sent via FAST Athletics AMS (ams.teamfast.co.za)',
+    ].filter((v, i, arr) => v !== '' || (i > 0 && arr[i - 1] !== ''));
+    return lines.join('\n');
+  }
+
+  function shareEntryWhatsApp() {
+    const text = buildEntrySheetText();
+    window.open("https://wa.me" + "/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
+  }
+
+  function shareEntryEmail() {
+    const subject = `${meet.meet_name} — Competition Entry Sheet (${meet.meet_date})`;
+    const body = buildEntrySheetText().replace(/\*/g, "");
+    window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
   function copyEntrySheet() {
