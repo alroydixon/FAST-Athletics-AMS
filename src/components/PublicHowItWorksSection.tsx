@@ -23,7 +23,7 @@ export default function PublicHowItWorksSection() {
       desc: "Register as a Program Manager, Independent Coach, or Solo Athlete. Share 1-click invite links to connect athletes, assistant coaches, and medical staff—or bulk-import historical Excel/CSV times.",
       visual: React.createElement("div", { className: "bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2 text-[11px]" },
         React.createElement("div", { className: "flex items-center justify-between" },
-          React.createElement("span", { className: "font-mono text-slate-400" }, "ams.teamfast.co.za/?role=athlete"),
+          React.createElement("span", { className: "font-mono text-slate-400" }, "1-Click Squad Invite"),
           React.createElement("span", { className: "px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold" }, "Link Ready ✓")
         ),
         React.createElement("div", { className: "grid grid-cols-3 gap-1.5 pt-1 text-center font-semibold" },
