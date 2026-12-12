@@ -25,7 +25,7 @@ export default function PublicHeroIntro() {
           <span className="text-emerald-400">Athletics</span>.
         </h1>
         <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-          Built for primary schools (U7–U13), high schools (U14–U19), clubs, academies, and independent solo athletes. Replace scattered spreadsheets and WhatsApp threads with 2024–2027 ASA/SASA APE &amp; World Athletics scoring, auto-individualized S&amp;C programming, Force Lab biomechanics, and a 5-stage clinical Return-to-Play portal.
+          Built for primary schools (U7–U13), high schools (U14–U19), clubs, academies, and independent solo athletes. Replace scattered spreadsheets and WhatsApp threads with ASA/SASA APE &amp; World Athletics scoring, auto-individualized S&amp;C programming, Force Lab biomechanics, and a 5-stage clinical Return-to-Play portal.
         </p>
       </div>
 
@@ -41,7 +41,7 @@ export default function PublicHeroIntro() {
 
         <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-1">
           <div className="flex items-center gap-1.5 font-bold text-amber-400">
-            <Trophy className="w-4 h-4" /> 2024–2027 ASA/SASA &amp; WA Scoring
+            <Trophy className="w-4 h-4" /> ASA/SASA &amp; WA Scoring
           </div>
           <p className="text-slate-400">
             Instant U7–U13 Primary, U14–U19 High School APE points, and World Athletics Senior points for Top-2 inter-schools team selection.
