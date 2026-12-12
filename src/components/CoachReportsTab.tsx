@@ -145,14 +145,40 @@ export default function CoachReportsTab({
           React.createElement(FileText, { className: "w-4 h-4" }),
           "Squad Date Report Generator"
         ),
+        React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" },
+        React.createElement("button", {
+          type: "button",
+          onClick: handleShareWhatsApp,
+          className: "inline-flex items-center gap-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-bold px-2.5 py-1.5 rounded-lg transition"
+        },
+          React.createElement(MessageCircle, { className: "w-3.5 h-3.5" }),
+          "WhatsApp"
+        ),
+        React.createElement("button", {
+          type: "button",
+          onClick: handleCopySummary,
+          className: "inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold px-2.5 py-1.5 rounded-lg transition"
+        },
+          React.createElement(copiedSummary ? Check : Copy, { className: "w-3.5 h-3.5 text-amber-300" }),
+          copiedSummary ? "Copied!" : "Copy"
+        ),
+        React.createElement("button", {
+          type: "button",
+          onClick: handleShareEmail,
+          className: "inline-flex items-center gap-1.5 bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 font-bold px-2.5 py-1.5 rounded-lg transition"
+        },
+          React.createElement(Mail, { className: "w-3.5 h-3.5" }),
+          "Email"
+        ),
         React.createElement("button", {
           type: "button",
           onClick: () => window.print(),
-          className: "inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg"
+          className: "inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg transition"
         },
           React.createElement(Printer, { className: "w-3.5 h-3.5" }),
           "Print / Save PDF"
         )
+      )
       ),
       React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-4 gap-2" },
         CAT_META.map(({ id, label, Icon }) =>
