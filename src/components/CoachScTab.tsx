@@ -34,6 +34,8 @@ export default function CoachScTab({
   const [completions, setCompletions] = useState<any[]>([]);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
+  const [assignAll, setAssignAll] = useState(true);
+  const [selectedAthleteIds, setSelectedAthleteIds] = useState<string[]>([]);
 
   useEffect(() => {
     loadScData();
@@ -82,6 +84,10 @@ export default function CoachScTab({
   async function publishProgram(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim() || exercises.length === 0) return;
+    if (!assignAll && selectedAthleteIds.length === 0) {
+      setMsg('Select at least 1 athlete or switch back to Entire Squad.');
+      return;
+    }
     setSaving(true);
     setMsg('');
 
@@ -93,6 +99,7 @@ export default function CoachScTab({
       phase_label: phaseLabel.trim() || 'In-Season',
       coach_notes: coachNotes.trim() || null,
       exercises,
+      target_athlete_ids: assignAll ? null : selectedAthleteIds,
       is_active: true,
     });
 
@@ -188,6 +195,72 @@ export default function CoachScTab({
               <Plus className="w-3.5 h-3.5" /> Add
             </button>
           </div>
+        </div>
+
+        <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-bold text-slate-200">Assign S&amp;C Program To</span>
+            <div className="inline-flex gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800">
+              <button
+                type="button"
+                onClick={() => setAssignAll(true)}
+                className={`px-2.5 py-1 rounded-md font-bold ${assignAll ? "bg-emerald-500 text-slate-950" : "text-slate-400 hover:text-white"}`}
+              >
+                Entire Squad ({visibleAthletes.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setAssignAll(false)}
+                className={`px-2.5 py-1 rounded-md font-bold ${!assignAll ? "bg-amber-400 text-slate-950" : "text-slate-400 hover:text-white"}`}
+              >
+                Specific Athletes ({selectedAthleteIds.length})
+              </button>
+            </div>
+          </div>
+          {!assignAll && (
+            <div className="space-y-2 pt-1">
+              <div className="flex items-center gap-2 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setSelectedAthleteIds(visibleAthletes.map((a: any) => a.id))}
+                  className="text-emerald-400 hover:underline font-semibold"
+                >
+                  Select All
+                </button>
+                <span className="text-slate-600">•</span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedAthleteIds([])}
+                  className="text-slate-400 hover:underline"
+                >
+                  Clear
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
+                {visibleAthletes.map((a: any) => {
+                  const picked = selectedAthleteIds.includes(a.id);
+                  return (
+                    <button
+                      key={a.id}
+                      type="button"
+                      onClick={() =>
+                        setSelectedAthleteIds((prev) =>
+                          prev.includes(a.id) ? prev.filter((id) => id !== a.id) : [...prev, a.id]
+                        )
+                      }
+                      className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition ${
+                        picked
+                          ? "bg-amber-400/20 border-amber-400 text-amber-200"
+                          : "bg-slate-900 border-slate-800 text-slate-400 hover:text-white"
+                      }`}
+                    >
+                      {picked ? `✓ ${a.full_name}` : a.full_name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         {msg && <p className="text-emerald-300 bg-emerald-950/60 border border-emerald-700 p-2.5 rounded-lg">{msg}</p>}
