@@ -51,7 +51,14 @@ export default function CoachHeader({
   return (
     <>
       <header className="border-b border-slate-800 bg-slate-900/90 sticky top-0 z-10">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 py-3.5 space-y-3">
+          <div className="flex items-center justify-between pb-2.5 border-b border-slate-800/80">
+            <FastAthleticsLogo size="sm" />
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border bg-emerald-500/10 border-emerald-500/30 text-emerald-300">
+              {isAssistant ? "Assistant Coach Portal" : `Coach Portal • ${disciplineMeta.label}`}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-full bg-slate-800 border-2 border-emerald-500 overflow-hidden flex items-center justify-center font-bold text-sm text-emerald-400 shrink-0">
               {coach.avatar_url ? (
@@ -152,6 +159,7 @@ export default function CoachHeader({
             >
               <LogOut className="w-4 h-4" /> Sign Out
             </button>
+          </div>
           </div>
         </div>
       </header>
