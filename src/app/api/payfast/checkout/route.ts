@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
 
     const signature = crypto.createHash("md5").update(paramString).digest("hex");
     const orderedFields: [string, string][] = [...entries, ["signature", signature]];
-    const actionUrl = isSandbox ? "https://payfast.co.za/eng/process" : "https://payfast.co.za/eng/process";
+    const actionUrl = isSandbox ? "https://sandbox.payfast.co.za/eng/process" : "https://www.payfast.co.za/eng/process";
 
     return NextResponse.json({ actionUrl, orderedFields });
   } catch (err: any) {
