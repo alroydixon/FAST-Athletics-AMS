@@ -123,7 +123,7 @@ export default function CoachReportsTab({
 
   function handleShareWhatsApp() {
     const text = buildReportSummaryText();
-    window.open(`https://wa.me{encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   }
 
   function handleCopySummary() {
