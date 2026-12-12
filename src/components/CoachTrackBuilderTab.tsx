@@ -238,7 +238,7 @@ export default function CoachTrackBuilderTab({
             )
           ),
 
-          React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-6 gap-1.5 pt-1" },
+          React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-7 gap-1.5 pt-1" },
             React.createElement("input", {
               type: "text",
               placeholder: "Drill e.g. Flying 40m",
@@ -265,6 +265,13 @@ export default function CoachTrackBuilderTab({
               placeholder: "Intensity %",
               value: newPct,
               onChange: (e: any) => setNewPct(e.target.value),
+              className: "bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-white"
+            }),
+            React.createElement("input", {
+              type: "text",
+              placeholder: "Rest e.g. 4 min",
+              value: newRest,
+              onChange: (e: any) => setNewRest(e.target.value),
               className: "bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-white"
             }),
             React.createElement("button", {
