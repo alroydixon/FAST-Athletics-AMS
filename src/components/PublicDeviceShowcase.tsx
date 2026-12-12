@@ -5,9 +5,9 @@ import { Laptop, Smartphone, HeartPulse, Award, Activity, CheckCircle2, Trending
 type SceneId = "readiness" | "ape" | "forcelab";
 
 const SCENES: { id: SceneId; label: string; badge: string }[] = [
-  { id: "readiness", label: "01. Live Readiness Triage", badge: "Coach + Athlete Sync" },
-  { id: "ape", label: "02. ASA / SASA APE Points", badge: "Auto-Ranked Selection" },
-  { id: "forcelab", label: "03. Force Lab & Medical", badge: "Power + Return-to-Play" },
+  { id: "readiness", label: "Readiness Triage", badge: "Coach + Athlete Sync" },
+  { id: "ape", label: "APE Points", badge: "Auto-Ranked Selection" },
+  { id: "forcelab", label: "Force Lab & Medical", badge: "Power + RTP" },
 ];
 
 export default function PublicDeviceShowcase() {
@@ -25,7 +25,7 @@ export default function PublicDeviceShowcase() {
   return React.createElement("section", {
     onMouseEnter: () => setPaused(true),
     onMouseLeave: () => setPaused(false),
-    className: "max-w-6xl mx-auto px-4 sm:px-8 pb-14 space-y-6 text-xs"
+    className: "max-w-6xl mx-auto px-4 sm:px-8 pb-16 space-y-7 text-xs relative"
   },
     React.createElement("div", { className: "flex flex-col sm:flex-row sm:items-center justify-between gap-3" },
       React.createElement("div", null,
@@ -38,16 +38,16 @@ export default function PublicDeviceShowcase() {
             key: s.id,
             type: "button",
             onClick: () => setScene(s.id),
-            className: `px-3 py-1.5 rounded-lg font-bold transition ${scene === s.id ? "bg-emerald-500 text-slate-950" : "text-slate-400 hover:text-white"}`
+            className: `px-3.5 py-1.5 rounded-lg font-bold transition whitespace-nowrap ${scene === s.id ? "bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20" : "text-slate-400 hover:text-white"}`
           }, s.label)
         )
       )
     ),
 
-    React.createElement("div", { className: "relative grid grid-cols-1 lg:grid-cols-12 gap-6 items-center" },
+    React.createElement("div", { className: "relative lg:pb-6" },
       // LAPTOP MOCKUP (8 cols)
-      React.createElement("div", { className: "lg:col-span-8 space-y-0" },
-        React.createElement("div", { className: "bg-slate-900 border-2 border-slate-700/80 rounded-t-2xl p-4 sm:p-5 shadow-2xl shadow-emerald-950/20 space-y-4 transition-all duration-500" },
+      React.createElement("div", { className: "lg:w-[82%] relative z-10" },
+        React.createElement("div", { className: "bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-700/90 ring-1 ring-white/10 rounded-t-2xl p-4 sm:p-6 shadow-[0_25px_70px_-15px_rgba(16,185,129,0.22)] space-y-4 transition-all duration-500" },
           // Browser top bar
           React.createElement("div", { className: "flex items-center justify-between border-b border-slate-800 pb-3" },
             React.createElement("div", { className: "flex items-center gap-1.5" },
@@ -156,7 +156,7 @@ export default function PublicDeviceShowcase() {
               React.createElement("div", { className: "bg-slate-950 border border-rose-500/30 rounded-xl p-3" },
                 React.createElement("span", { className: "text-slate-400 block" }, "Medical Clearance"),
                 React.createElement("strong", { className: "text-lg font-mono text-amber-300 block mt-1" }, "Stage 4 / 5"),
-                React.createElement("span", { className: "text-[10px] text-rose-300" }, "Sub-Max Sprint Drills")
+                React.createElement("div", { className: "grid grid-cols-5 gap-1 mt-1.5" }, [1,2,3,4,5].map((st) => React.createElement("span", { key: st, className: `h-1.5 rounded-full ${st <= 4 ? "bg-emerald-400" : "bg-slate-700"}` })))
               )
             ),
             React.createElement("div", { className: "bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between" },
@@ -169,18 +169,18 @@ export default function PublicDeviceShowcase() {
           )
         ),
         // Laptop base lip
-        React.createElement("div", { className: "h-3 bg-gradient-to-b from-slate-700 to-slate-800 rounded-b-2xl mx-auto w-[104%] -ml-[2%] shadow-lg" })
+        React.createElement("div", { className: "h-3.5 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 rounded-b-2xl mx-auto w-[105%] -ml-[2.5%] shadow-xl border-t border-slate-500/40" })
       ),
 
       // MOBILE PHONE MOCKUP (4 cols)
-      React.createElement("div", { className: "lg:col-span-4 flex justify-center" },
-        React.createElement("div", { className: "w-full max-w-[270px] bg-slate-900 border-[3px] border-slate-700 rounded-[2rem] p-3.5 shadow-2xl shadow-emerald-950/30 space-y-3" },
+      React.createElement("div", { className: "mt-6 lg:mt-0 lg:w-[275px] lg:absolute lg:right-2 lg:-bottom-2 lg:z-20 flex justify-center" },
+        React.createElement("div", { className: "w-full max-w-[275px] bg-slate-950 border-[3px] border-slate-600/90 ring-1 ring-white/15 rounded-[2.2rem] p-3.5 shadow-[0_25px_60px_-10px_rgba(0,0,0,0.85)] space-y-3 backdrop-blur" },
           React.createElement("div", { className: "flex items-center justify-between px-1" },
             React.createElement("span", { className: "text-[10px] font-mono text-slate-400 flex items-center gap-1" },
               React.createElement(Smartphone, { className: "w-3 h-3 text-emerald-400" }),
               "Athlete App"
             ),
-            React.createElement("span", { className: "w-12 h-1.5 rounded-full bg-slate-800" }),
+            React.createElement("span", { className: "w-16 h-3 rounded-full bg-black border border-slate-800 flex items-center justify-end pr-1.5" }, React.createElement("span", { className: "w-1.5 h-1.5 rounded-full bg-emerald-500/60" })),
             React.createElement("span", { className: "text-[10px] font-mono text-emerald-400 font-bold" }, "100%")
           ),
 
@@ -218,7 +218,12 @@ export default function PublicDeviceShowcase() {
                 "+24 pts"
               )
             ),
-            React.createElement("div", { className: "bg-slate-900 rounded-xl p-2.5 text-center" },
+            React.createElement("div", { className: "bg-slate-900 rounded-xl p-2.5 space-y-2" },
+              React.createElement("div", { className: "flex items-end justify-between gap-1.5 h-12 px-2 pt-1" },
+                [68, 76, 82, 89, 96].map((hPct, i) =>
+                  React.createElement("div", { key: i, style: { height: `${hPct}%` }, className: `flex-1 rounded-t ${i === 4 ? "bg-amber-400" : "bg-emerald-500/50"}` })
+                )
+              ),
               React.createElement("span", { className: "text-[10px] text-slate-400 block" }, "5-Start Rolling Average"),
               React.createElement("strong", { className: "text-xl font-mono text-amber-300" }, "931 pts")
             ),
