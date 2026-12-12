@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import PublicHeroIntro from '@/components/PublicHeroIntro';
 import PublicLandingDetails from '@/components/PublicLandingDetails';
+import PublicDeviceShowcase from '@/components/PublicDeviceShowcase';
 import FastAthleticsLogo from '@/components/FastAthleticsLogo';
 import { LogIn } from 'lucide-react';
 
@@ -30,6 +31,9 @@ export default function PublicLandingPage() {
       <section className="max-w-4xl mx-auto px-4 sm:px-8 pt-12 pb-10">
         <PublicHeroIntro />
       </section>
+
+      {/* Animated Multi-Device Preview */}
+      <PublicDeviceShowcase />
 
       {/* Value Strip, Program Tiers & Demo CTA */}
       <PublicLandingDetails />
