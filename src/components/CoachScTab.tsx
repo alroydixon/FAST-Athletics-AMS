@@ -19,6 +19,7 @@ export default function CoachScTab({
   athletes: any[];
 }) {
   const visibleAthletes = athletes.filter((a) => !a.is_hidden && !a.hidden && !a.is_archived && !a.is_suspended);
+  const [sessionDate, setSessionDate] = useState(new Date().toISOString().slice(0, 10));
   const [title, setTitle] = useState('Track Power & Acceleration Block');
   const [goal, setGoal] = useState<ScGoal>('explosive_power');
   const [phaseLabel, setPhaseLabel] = useState('Pre-Competition');
@@ -86,6 +87,7 @@ export default function CoachScTab({
 
     const { error } = await supabase.from('sc_programs').insert({
       coach_id: coachId,
+      session_date: sessionDate,
       title: title.trim(),
       goal,
       phase_label: phaseLabel.trim() || 'In-Season',
@@ -99,7 +101,7 @@ export default function CoachScTab({
       setMsg(`Error: ${error.message}`);
       return;
     }
-    setMsg('Published! Every athlete now sees their individualized weights & reps on their S&C tab.');
+    setMsg(`Published S&C session for ${sessionDate}! Saved in your Coach archive.`);
     loadScData();
   }
 
@@ -118,7 +120,11 @@ export default function CoachScTab({
           <span className="text-[11px] text-emerald-300 font-semibold">Auto-Calibrated to Fitness &amp; Biomechanics Tests</span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label className="block text-slate-400 mb-1">Training Date</label>
+            <input required type="date" value={sessionDate} onChange={(e) => setSessionDate(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+          </div>
           <div>
             <label className="block text-slate-400 mb-1">Program / Workout Title</label>
             <input required type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />

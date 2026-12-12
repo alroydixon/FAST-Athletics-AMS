@@ -22,16 +22,17 @@ export default function AthleteScTab({
   const [noteByProg, setNoteByProg] = useState<Record<string, string>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().slice(0, 10));
 
   useEffect(() => {
     loadAthleteSc();
-  }, [profile?.id]);
+  }, [profile?.id, selectedDate]);
 
   async function loadAthleteSc() {
     if (!profile?.id) return;
     setLoading(true);
     const [{ data: progs }, { data: comps }] = await Promise.all([
-      supabase.from('sc_programs').select('*').eq('is_active', true).order('created_at', { ascending: false }),
+      supabase.from('sc_programs').select('*').eq('is_active', true).eq('session_date', selectedDate).order('created_at', { ascending: false }),
       supabase.from('sc_completions').select('*').eq('athlete_id', profile.id).order('completed_date', { ascending: false }),
     ]);
     setPrograms(progs || []);
@@ -62,21 +63,40 @@ export default function AthleteScTab({
     return <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-xs text-slate-400">Loading your individualized S&amp;C program...</div>;
   }
 
+  const dateHeader = (
+    <div className="bg-slate-900 border border-slate-800 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div>
+        <strong className="text-white block">Daily S&amp;C Session</strong>
+        <span className="text-[11px] text-slate-400">Showing S&amp;C workouts scheduled for {selectedDate}</span>
+      </div>
+      <input
+        type="date"
+        value={selectedDate}
+        onChange={(e) => setSelectedDate(e.target.value)}
+        className="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
+      />
+    </div>
+  );
+
   if (programs.length === 0) {
     return (
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-xs space-y-2">
+      <div className="space-y-4">
+        {dateHeader}
+        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-xs space-y-2">
         <h2 className="text-base font-bold text-white flex items-center gap-2">
           <Dumbbell className="w-4 h-4 text-emerald-400" /> Strength &amp; Conditioning
         </h2>
         <p className="text-slate-400">
           Your coach has not published an S&amp;C program yet. Make sure your latest Fitness &amp; Biomechanics Test is logged under <strong>Training &amp; Tests</strong> so your weights &amp; reps auto-calibrate as soon as a program is assigned!
         </p>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="space-y-5 text-xs">
+      {dateHeader}
       {programs.map((prog) => {
         const goalKey = (prog.goal as ScGoal) || 'explosive_power';
         const meta = SC_GOAL_META[goalKey] || SC_GOAL_META.explosive_power;
