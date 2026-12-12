@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import FastAthleticsLogo from './FastAthleticsLogo';
 import { DISCIPLINE_OPTIONS } from '@/lib/disciplines';
 import SuperAdminKeysModal from './SuperAdminKeysModal';
 import CoachAssistantStaffModal from './CoachAssistantStaffModal';

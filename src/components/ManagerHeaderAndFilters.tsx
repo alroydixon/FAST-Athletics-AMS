@@ -1,6 +1,7 @@
 'use client';
 
 import { DISCIPLINE_OPTIONS, CoachingDiscipline } from '@/lib/disciplines';
+import FastAthleticsLogo from './FastAthleticsLogo';
 import { Shield, KeyRound, LogOut, Calendar, Settings } from 'lucide-react';
 
 export default function ManagerHeaderAndFilters({

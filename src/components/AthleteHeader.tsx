@@ -50,14 +50,12 @@ export default function AthleteHeader({
   return (
     <header className="bg-slate-900 border-b border-slate-800 px-4 py-4">
       <div className="max-w-5xl mx-auto space-y-3">
-        {isIndependent && (
-          <div className="flex items-center justify-between pb-2.5 border-b border-slate-800/80">
-            <FastAthleticsLogo size="sm" />
-            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
-              Independent Athlete Portal
-            </span>
-          </div>
-        )}
+        <div className="flex items-center justify-between pb-2.5 border-b border-slate-800/80">
+          <FastAthleticsLogo size="sm" />
+          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
+            {isIndependent ? "Independent Athlete Portal" : "Athlete Performance Portal"}
+          </span>
+        </div>
 
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
