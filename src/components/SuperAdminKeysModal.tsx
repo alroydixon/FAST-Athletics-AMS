@@ -132,6 +132,15 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
     }
   }
 
+  async function setIndependentCoachTier(userId: string, tier: string, seatLimit: number) {
+    await supabase.rpc("admin_set_independent_coach_tier", {
+      p_user_id: userId,
+      p_tier: tier,
+      p_seat_limit: seatLimit,
+    });
+    await fetchRoster();
+  }
+
   async function toggleAthletePro(userId: string) {
     const { error } = await supabase.rpc('admin_toggle_athlete_pro', { p_user_id: userId });
     if (!error) await fetchRoster();
@@ -284,7 +293,7 @@ export default function SuperAdminKeysModal({ onClose }: { onClose: () => void }
         {tab === 'independent_coaches' && (
           <SuperAdminIndependentCoachesTab
             independentCoaches={independentCoaches}
-            onTogglePro={toggleAthletePro}
+            onSetCoachTier={setIndependentCoachTier}
           />
         )}
         {tab === 'assistant_coaches' && (
