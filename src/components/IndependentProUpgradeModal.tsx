@@ -23,7 +23,7 @@ export default function IndependentProUpgradeModal({
     encodeURIComponent('Pro Independent Athlete Upgrade Request') +
     '&body=' +
     encodeURIComponent(
-      `Hi Team FAST,\n\nI would like assistance upgrading my independent athlete account (${athleteName || 'Athlete'}) to Pro Athlete (R149/mo).\n\nThanks!`
+      `Hi Team FAST,\n\nI would like assistance upgrading my independent athlete account (${athleteName || 'Athlete'}) to Pro Athlete (R99/mo).\n\nThanks!`
     );
 
   async function startPayfastCheckout() {
@@ -88,14 +88,14 @@ export default function IndependentProUpgradeModal({
             onClick={() => setBillingCycle('monthly')}
             className={`py-1.5 rounded-lg font-bold transition ${billingCycle === 'monthly' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}
           >
-            Monthly (R149/mo)
+            Monthly (R99/mo)
           </button>
           <button
             type="button"
             onClick={() => setBillingCycle('annual')}
             className={`py-1.5 rounded-lg font-bold transition ${billingCycle === 'annual' ? 'bg-amber-400 text-slate-950' : 'text-slate-400 hover:text-white'}`}
           >
-            Annual (R1,490/yr • 2 Mo Free)
+            Annual (R990/yr • 2 Mo Free)
           </button>
         </div>
 
@@ -105,7 +105,7 @@ export default function IndependentProUpgradeModal({
             <span className="text-[11px] text-slate-400">Cancel anytime • Instant activation</span>
           </div>
           <div className="text-right">
-            <strong className="text-xl font-extrabold text-white">{billingCycle === 'annual' ? 'R1,490' : 'R149'}</strong>
+            <strong className="text-xl font-extrabold text-white">{billingCycle === 'annual' ? 'R990' : 'R99'}</strong>
             <span className="text-slate-400"> / month</span>
           </div>
         </div>
@@ -136,7 +136,7 @@ export default function IndependentProUpgradeModal({
           className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition"
         >
           <CreditCard className="w-4 h-4" />
-          {loading ? 'Connecting to Payfast...' : billingCycle === 'annual' ? 'Subscribe Annual via Payfast (R1,490/yr)' : 'Subscribe Now via Payfast (R149/mo)'}
+          {loading ? 'Connecting to Payfast...' : billingCycle === 'annual' ? 'Subscribe Annual via Payfast (R990/yr)' : 'Subscribe Now via Payfast (R99/mo)'}
         </button>
 
         <div className="text-center pt-1">

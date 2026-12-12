@@ -40,7 +40,7 @@ export default function CoachSquadTab({
   const [adding, setAdding] = useState(false);
   const [capError, setCapError] = useState("");
   const isStandaloneCoach = Boolean(coachProfile && !coachProfile.program_manager_id && !coachProfile.license_key_used);
-  const athleteCap = isStandaloneCoach ? (coachProfile?.is_pro && coachProfile?.subscription_tier === "coach_pro" ? 20 : 10) : null;
+  const athleteCap = isStandaloneCoach ? (coachProfile?.is_pro ? (Number(coachProfile?.athlete_seat_limit) || (coachProfile?.subscription_tier === "coach_pro" ? 30 : coachProfile?.subscription_tier === "coach_squad" ? 15 : 5)) : 5) : null;
   const [newName, setNewName] = useState('');
   const [newGrade, setNewGrade] = useState('Grade 10');
   const [newAge, setNewAge] = useState('16');
@@ -50,7 +50,7 @@ export default function CoachSquadTab({
     e.preventDefault();
     if (!newName.trim()) return;
     if (athleteCap !== null && activeAthletes.length >= athleteCap) {
-      setCapError(`Roster limit reached (${activeAthletes.length}/${athleteCap} athletes). Upgrade to Coach Pro (R999/mo) for up to 20 athletes.`);
+      setCapError(`Roster limit reached (${activeAthletes.length}/${athleteCap} athletes). Add extra athlete seats or upgrade your Coach plan to expand your roster.`);
       return;
     }
     setCapError("");
@@ -245,7 +245,7 @@ export default function CoachSquadTab({
               <strong className="text-2xl text-white font-mono block mt-1.5">{activeAthletes.length}</strong>
             </div>
             <span className="text-[11px] text-slate-400 mt-2">
-              {athleteCap !== null ? `Seats: ${activeAthletes.length} / ${athleteCap} (${athleteCap === 20 ? "Pro" : "Squad"})` : `${activeAthletes.length - readinessSummary.checkedIn} awaiting check-in`}
+              {athleteCap !== null ? `Seats: ${activeAthletes.length} / ${athleteCap} (${coachProfile?.is_pro ? (coachProfile?.subscription_tier === "coach_pro" ? "Pro" : coachProfile?.subscription_tier === "coach_squad" ? "Squad" : "Starter") : "Starter Trial"})` : `${activeAthletes.length - readinessSummary.checkedIn} awaiting check-in`}
             </span>
           </div>
         </div>

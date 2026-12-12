@@ -18,8 +18,19 @@ export default function CoachProLockCard({
 }) {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
-  const [tier, setTier] = useState<"coach_squad" | "coach_pro">("coach_squad");
+  const [tier, setTier] = useState<"coach_starter" | "coach_squad" | "coach_pro">("coach_starter");
+  const [extraSeats, setExtraSeats] = useState(0);
+  const PLAN_META = {
+    coach_starter: { name: "Coach Starter", baseMo: 375, baseYr: 3750, baseSeats: 5, maxSeats: 15, extraMo: 75 },
+    coach_squad: { name: "Coach Squad", baseMo: 975, baseYr: 9750, baseSeats: 15, maxSeats: 25, extraMo: 65 },
+    coach_pro: { name: "Coach Pro", baseMo: 1650, baseYr: 16500, baseSeats: 30, maxSeats: 50, extraMo: 55 },
+  };
+  const activePlan = PLAN_META[tier];
+  const maxExtra = activePlan.maxSeats - activePlan.baseSeats;
+  const safeExtra = Math.min(extraSeats, maxExtra);
+  const totalSeats = activePlan.baseSeats + safeExtra;
   const [cycle, setCycle] = useState<"monthly" | "annual">("monthly");
+  const totalPrice = cycle === "annual" ? activePlan.baseYr + safeExtra * activePlan.extraMo * 10 : activePlan.baseMo + safeExtra * activePlan.extraMo;
 
   async function startCheckout() {
     setLoading(true);
@@ -32,6 +43,7 @@ export default function CoachProLockCard({
           planType: "coach",
           planTier: tier,
           billingCycle: cycle,
+          extraSeats: safeExtra,
           coachId,
           fullName: coachName,
           email: coachEmail,
@@ -58,7 +70,7 @@ export default function CoachProLockCard({
     }
   }
 
-  return React.createElement("div", { className: "bg-slate-900 border border-amber-500/40 rounded-2xl p-6 space-y-4 text-xs text-center max-w-xl mx-auto" },
+  return React.createElement("div", { className: "bg-slate-900 border border-amber-500/40 rounded-2xl p-6 space-y-4 text-xs text-center max-w-3xl mx-auto" },
     React.createElement("div", { className: "w-12 h-12 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center mx-auto" },
       React.createElement(Lock, { className: "w-6 h-6" })
     ),
@@ -76,21 +88,32 @@ export default function CoachProLockCard({
       React.createElement("button", { type: "button", onClick: () => setCycle("monthly"), className: `py-1.5 rounded-lg font-bold ${cycle === "monthly" ? "bg-emerald-500 text-slate-950" : "text-slate-400"}` }, "Monthly"),
       React.createElement("button", { type: "button", onClick: () => setCycle("annual"), className: `py-1.5 rounded-lg font-bold ${cycle === "annual" ? "bg-amber-400 text-slate-950" : "text-slate-400"}` }, "Annual (2 Mo Free)")
     ),
-    React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left" },
-      React.createElement("button", { type: "button", onClick: () => setTier("coach_squad"), className: `p-3 rounded-xl border ${tier === "coach_squad" ? "border-emerald-400 bg-emerald-950/30" : "border-slate-800 bg-slate-950"}` },
-        React.createElement("div", { className: "font-bold text-white" }, "Coach Squad (Up to 10 Athletes)"),
-        React.createElement("div", { className: "text-emerald-400 font-extrabold text-sm mt-0.5" }, cycle === "annual" ? "R7,990 / yr" : "R799 / mo"),
-        React.createElement("div", { className: "text-[11px] text-slate-400 mt-1" }, "Readiness triage, S&C, Meet Records, APE, Reports & 1 Assistant")
+    React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left" },
+      (["coach_starter", "coach_squad", "coach_pro"] as const).map((k) => {
+        const m = PLAN_META[k];
+        const sel = tier === k;
+        return React.createElement("button", { key: k, type: "button", onClick: () => { setTier(k); setExtraSeats(0); }, className: `p-3 rounded-xl border transition ${sel ? "border-emerald-400 bg-emerald-950/30" : "border-slate-800 bg-slate-950 hover:border-slate-700"}` },
+          React.createElement("div", { className: "font-bold text-white" }, m.name),
+          React.createElement("div", { className: "text-emerald-400 font-extrabold text-sm mt-0.5" }, cycle === "annual" ? `R${m.baseYr.toLocaleString()} / yr` : `R${m.baseMo.toLocaleString()} / mo`),
+          React.createElement("div", { className: "text-[11px] text-slate-300 mt-1" }, `Includes ${m.baseSeats} athlete seats`),
+          React.createElement("div", { className: "text-[10px] text-slate-400 mt-0.5" }, `+R${m.extraMo}/mo per extra seat (max ${m.maxSeats})`)
+        );
+      })
+    ),
+    React.createElement("div", { className: "bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2" },
+      React.createElement("div", { className: "text-left" },
+        React.createElement("span", { className: "font-bold text-white block" }, `Extra Athlete Seats (+R${activePlan.extraMo}/mo each)`),
+        React.createElement("span", { className: "text-[11px] text-slate-400" }, `Total capacity: ${totalSeats} of ${activePlan.maxSeats} max seats`)
       ),
-      React.createElement("button", { type: "button", onClick: () => setTier("coach_pro"), className: `p-3 rounded-xl border ${tier === "coach_pro" ? "border-amber-400 bg-amber-950/30" : "border-slate-800 bg-slate-950"}` },
-        React.createElement("div", { className: "font-bold text-white" }, "Coach Pro (Up to 20 Athletes)"),
-        React.createElement("div", { className: "text-amber-300 font-extrabold text-sm mt-0.5" }, cycle === "annual" ? "R9,990 / yr" : "R999 / mo"),
-        React.createElement("div", { className: "text-[11px] text-slate-400 mt-1" }, "All Squad tools + Unlimited Assistants, Relays, Medical & Force Lab")
+      React.createElement("div", { className: "flex items-center gap-2" },
+        React.createElement("button", { type: "button", onClick: () => setExtraSeats(Math.max(0, safeExtra - 1)), className: "w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-white" }, "-"),
+        React.createElement("span", { className: "font-mono font-bold text-amber-300 w-10 text-center" }, `+${safeExtra}`),
+        React.createElement("button", { type: "button", onClick: () => setExtraSeats(Math.min(maxExtra, safeExtra + 1)), className: "w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-white" }, "+")
       )
     ),
     React.createElement("div", { className: "text-[11px] text-slate-400" },
-      "School / Club Program Manager (50–100 athletes): R2,950 – R4,500/mo • ",
-      React.createElement("a", { href: "mailto:info@teamfast.co.za?subject=School%20Program%20Manager%20Plan", className: "text-emerald-400 underline" }, "Request School Onboarding")
+      "School / Club Program Manager: Custom Pricing • ",
+      React.createElement("a", { href: "mailto:info@teamfast.co.za?subject=School%20Program%20Manager%20Custom%20Pricing", className: "text-emerald-400 underline" }, "Contact Sales for Custom School Quote")
     ),
     err && React.createElement("p", { className: "text-rose-400 font-semibold" }, err),
     React.createElement("div", { className: "flex flex-wrap items-center justify-center gap-2.5 pt-1" },

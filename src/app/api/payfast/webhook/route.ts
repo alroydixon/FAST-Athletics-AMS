@@ -43,6 +43,7 @@ export async function POST(req: NextRequest) {
     const payfastToken = data.token || null;
     const pfPaymentId = data.pf_payment_id || null;
     const subscriptionTier = data.custom_str2 || null;
+    const seatLimit = data.custom_str3 ? parseInt(data.custom_str3, 10) : null;
 
     if (athleteId && paymentStatus) {
       await supabase.rpc('process_payfast_subscription_itn', {
@@ -51,6 +52,7 @@ export async function POST(req: NextRequest) {
         p_payfast_token: payfastToken,
         p_pf_payment_id: pfPaymentId,
         p_subscription_tier: subscriptionTier,
+        p_athlete_seat_limit: Number.isFinite(seatLimit) ? seatLimit : null,
       });
     }
 

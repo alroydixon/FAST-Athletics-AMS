@@ -35,7 +35,7 @@ export default function IndependentTrialLockCard({
             {featureName} Requires Pro Independent Athlete
           </h3>
           <p className="text-slate-300 leading-relaxed">
-            Your {FREE_TRIAL_DAYS}-day free trial of Performance, Training &amp; Tests, Force Lab, and Meet Day has ended. All your saved records are safely stored—upgrade to <strong>Pro Independent Athlete (R149/mo)</strong> to unlock full access &amp; go 100% ad-free, or continue using <strong>Daily Wellness</strong> free forever.
+            Your {FREE_TRIAL_DAYS}-day free trial of Performance, Training &amp; Tests, Force Lab, and Meet Day has ended. All your saved records are safely stored—upgrade to <strong>Pro Independent Athlete (R99/mo)</strong> to unlock full access &amp; go 100% ad-free, or continue using <strong>Daily Wellness</strong> free forever.
           </p>
         </div>
 
@@ -45,7 +45,7 @@ export default function IndependentTrialLockCard({
             onClick={() => setShowModal(true)}
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition"
           >
-            <Crown className="w-4 h-4" /> Upgrade to Pro Athlete (R149/mo)
+            <Crown className="w-4 h-4" /> Upgrade to Pro Athlete (R99/mo)
           </button>
           <button
             type="button"

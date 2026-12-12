@@ -45,7 +45,7 @@ export default function ProBiomechanicsLockCard({
             onClick={() => setShowModal(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold shrink-0 transition"
           >
-            <Activity className="w-3.5 h-3.5" /> Unlock Pro Analytics (R149/mo)
+            <Activity className="w-3.5 h-3.5" /> Unlock Pro Analytics (R99/mo)
           </button>
         </div>
       </div>
